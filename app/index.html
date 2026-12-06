@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Їж, щоб рости</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one-screen phone app — sticky day header, scrolling cards, bottom tab bar (Telegram Mini App feel) */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --fg:#17201B; --muted:#5E6B63; --line:#DDE3DE;
+  --accent:#1F6B4E; --accent-ink:#FFFFFF; --accent-soft:#DDEFE6;
+  --iron:#2B3530; --amber:#B86B00; --amber-soft:#FBEBD3; --warn:#B3261E; --warn-soft:#FBE3E1;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:14px;
+  --sab:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));
+  --vh:var(--tg-viewport-stable-height,100vh);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1412; --surface:#18201C; --fg:#E7EEE9; --muted:#9AA8A0; --line:#2A3530;
+  --accent:#4FBF8E; --accent-ink:#06130D; --accent-soft:#183428;
+  --iron:#C9D4CE; --amber:#F0A847; --amber-soft:#3A2A12; --warn:#FF8A80; --warn-soft:#3B1916; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1412; --surface:#18201C; --fg:#E7EEE9; --muted:#9AA8A0; --line:#2A3530;
+  --accent:#4FBF8E; --accent-ink:#06130D; --accent-soft:#183428;
+  --iron:#C9D4CE; --amber:#F0A847; --amber-soft:#3A2A12; --warn:#FF8A80; --warn-soft:#3B1916; color-scheme:dark}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100%;padding:0 16px calc(90px + var(--sab))}
+body.typing .app{padding-bottom:24px}
+.num{font-variant-numeric:tabular-nums}
+/* top */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:14px 0 10px;display:grid;gap:10px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand h1{font-family:var(--f-display);font-size:19px;margin:0;letter-spacing:-.01em}
+.brand small{color:var(--muted);font-size:12px;text-align:right}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 0 6px;display:grid;gap:3px;justify-items:center;font-weight:700;font-size:13px;min-width:0}
+.day i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.day i.ok{background:var(--accent)} .day i.lo{background:var(--amber)} .day i.bad{background:var(--warn)}
+.day[aria-pressed="true"]{background:var(--iron);color:var(--bg);border-color:var(--iron)}
+/* banners */
+.banner{background:var(--amber-soft);color:var(--fg);border-radius:var(--r);padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:12px}
+.banner.w{background:var(--warn-soft)}
+.banner button{border:0;background:var(--amber);color:var(--bg);font-weight:700;border-radius:999px;padding:7px 12px;white-space:nowrap}
+.banner.w button{background:var(--warn)}
+/* day summary */
+.sum{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.meter{display:grid;gap:6px;min-width:0}
+.meter .lbl{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.meter .val{font-size:20px;font-weight:700}
+.meter .val span{font-size:13px;color:var(--muted);font-weight:500}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.bar b.lo{background:var(--amber)} .bar b.hi{background:var(--warn)}
+.cost{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:10px;font-size:14px;color:var(--muted)}
+.cost strong{color:var(--fg);font-size:17px}
+/* meals */
+.list{display:grid;gap:10px;margin-top:12px}
+.meal{width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:start}
+.meal.bad{border-color:var(--warn);background:var(--warn-soft)}
+.meal .t{font-weight:700;color:var(--muted);font-size:13px;padding-top:2px}
+.meal .n{font-weight:700}
+.meal .m{font-size:13px;color:var(--muted);margin-top:3px}
+.meal .x{font-family:var(--f-display);font-size:13px;color:var(--accent);padding-top:2px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.chip.sw{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.chip.bad{background:var(--warn);color:var(--bg);border-color:transparent}
+.foot{color:var(--muted);font-size:13px;margin:14px 2px 0;display:grid;gap:4px}
+/* sections */
+.sec{display:grid;gap:10px;margin-top:16px}
+.h2{font-family:var(--f-display);font-size:15px;margin:6px 2px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kv div{display:grid;gap:2px;min-width:0}
+.kv span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.kv strong{font-size:17px}
+.grp{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:8px 2px 0}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;width:100%;text-align:left}
+.item .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--accent-ink)}
+.item.done .box{background:var(--accent);border-color:var(--accent)}
+.item.done .nm{text-decoration:line-through;color:var(--muted)}
+.item.ex .box{background:var(--warn);border-color:var(--warn);color:var(--bg)}
+.item .nm{font-weight:600}
+.item .q{font-size:13px;color:var(--muted)}
+.item .pr{font-weight:700;font-size:14px;text-align:right}
+.rows{display:grid;gap:6px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row span:first-child{min-width:0}
+.tips{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
+.note{font-size:12px;color:var(--muted);margin:0}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:700;background:var(--accent);color:var(--accent-ink);width:100%}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.danger{background:var(--warn);color:var(--bg)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* form */
+.form{display:grid;gap:14px}
+.fs{display:grid;gap:12px;border:0;margin:0;padding:0 0 14px;border-bottom:1px dashed var(--line)}
+.fs:last-of-type{border-bottom:0}
+.fs legend{font-family:var(--f-display);font-size:14px;padding:0;margin-bottom:12px}
+.fld{display:grid;gap:6px;min-width:0}
+.fld label,.fld .lb{font-size:13px;font-weight:700;color:var(--muted)}
+.fld input,.fld select{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 12px;font-size:16px;min-width:0;-webkit-appearance:none;appearance:none}
+.fld select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-width:84px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 6px;font-weight:700;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--iron);color:var(--bg);border-color:var(--iron)}
+.seg button small{display:block;font-size:11px;font-weight:500;opacity:.75;margin-top:2px;line-height:1.25}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.big{font-family:var(--f-display);font-size:34px;line-height:1.1}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.okmsg{background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.info{background:var(--amber-soft);border-radius:12px;padding:10px 12px;font-size:13px}
+details.tip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details.tip summary{font-weight:700;padding:12px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.tip summary::-webkit-details-marker{display:none}
+details.tip summary::after{content:"+";color:var(--muted);font-weight:700}
+details.tip[open] summary::after{content:"−"}
+details.tip div{padding:0 0 14px;font-size:14px;display:grid;gap:8px}
+details.tip p{margin:0}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--sab))}
+body.typing .tabs{display:none}
+.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.tab{border:0;background:transparent;border-radius:12px;padding:8px 2px;display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+.tab svg{width:22px;height:22px}
+.tab[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(10,14,12,.45);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:20px 20px 0 0;max-height:calc(var(--vh) * .88);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 16px calc(18px + var(--sab))}
+.sheet .in{max-width:560px;margin:0 auto;display:grid;gap:12px}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 2px}
+.sheet h3{font-family:var(--f-display);font-size:18px;margin:0;text-wrap:balance}
+.alt{width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.alt .a{min-width:0;font-weight:600}
+.alt .b{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.tog{display:flex;gap:6px;flex-wrap:wrap}
+.tog button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
+.tog button[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:var(--bg)}
+/* intro */
+.intro{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(20px + var(--sab));max-width:560px;margin:0 auto}
+.intro .step{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.intro h2{font-family:var(--f-display);font-size:26px;line-height:1.15;margin:10px 0 14px;text-wrap:balance}
+.intro p{margin:0 0 10px;font-size:16px;color:var(--muted)}
+.intro ul{margin:6px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.dots i{width:8px;height:8px;border-radius:9px;background:var(--line)}
+.dots i.on{width:22px;background:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+.subs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 4px 10px 50px;margin-top:-4px}
+.subs .lb{width:100%;font-size:12px;color:var(--muted);opacity:.8}
+.subs button{font:inherit;font-size:13px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;min-height:34px;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.subs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.mrow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.meal{grid-template-columns:minmax(0,1fr) auto!important}
+.meal .sl{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.mv{display:grid;grid-template-rows:1fr 1fr;gap:6px}
+.mv button{display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);border-radius:10px;color:var(--fg);min-height:40px;padding:0}
+.mv button svg{width:18px;height:18px}
+.mv button:disabled{opacity:.3}
+.item.fav .box{background:var(--accent);border-color:var(--accent)}
+.item.done.fav .nm{text-decoration:none;color:inherit}
+.item:disabled{opacity:.55}
+.day.lockd{opacity:.55}
+.day .lk{display:block;width:auto;height:auto;background:none;line-height:0}
+.lkt{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--muted);vertical-align:middle;margin-left:6px;letter-spacing:0;text-transform:none}
+.lockc{display:grid;gap:10px;justify-items:start;margin-top:12px}
+.lockc .lk{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.lockc .lk svg{width:20px;height:20px}
+.card.price{display:grid;gap:4px}
+.card.price b{font-family:var(--f-display);font-size:24px}
+.card.price span{font-size:13px;color:var(--muted)}
+.card.sub{display:grid;gap:10px}
+.card.sub p{margin:4px 0 0}
+.paylist{margin:0}
+.eat{align-self:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0;color:var(--accent-ink)}
+.eat[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.eat svg{width:16px;height:16px}
+.mrow.ate .meal{opacity:.6}
+.eaten{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:baseline;font-size:14px;color:var(--muted)}
+.eaten strong{color:var(--fg);font-size:14px}
+.eaten .bar{grid-column:1/-1}
+.bar.thin{height:5px}
+.day.today{box-shadow:inset 0 -2px 0 var(--accent)}
+.btn.wide{display:block}
+.back{border:0;background:transparent;color:var(--fg);padding:4px;margin:-4px 0 -4px -6px;display:grid;place-items:center}
+.back svg{width:22px;height:22px}
+.brand .back+h1{margin-right:auto}
+.tog.cat,.tog.pick,.tog.sess{margin-top:8px}
+.tog.cat button[aria-pressed="true"],.tog.pick button[aria-pressed="true"],.tog.sess button[aria-pressed="true"],.sheet .tog button[data-bt][aria-pressed="true"],.sheet .tog button[data-boil][aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tog button:disabled{opacity:.4;text-decoration:line-through}
+.tog.sess{display:grid;grid-template-columns:1fr 1fr}
+.tog.sess button{border-radius:12px;display:grid;gap:2px}
+.tog.sess small{font-weight:500;font-size:11px;opacity:.8}
+.cat-i .a small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.cat-i .chips{margin-top:4px}
+.cat-i.off{opacity:.55}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}
+.hm{border:1px solid var(--line);background:var(--surface);border-radius:12px;color:var(--muted);display:grid;place-items:center;padding:0}
+.hm svg,.item .box svg{width:18px;height:18px}
+.item.athome{opacity:.7}
+.item.athome .box{border-color:transparent;color:var(--accent)}
+button.row{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;font-size:14px}
+.rows button.row:last-child{border-bottom:0}
+.row.link span:first-child{color:var(--fg)}
+.steps{counter-reset:none}
+.steps li{padding-left:2px}
+.wform{display:grid;gap:10px}
+.wchart{width:100%;height:auto;display:block}
+.wchart .grid line{stroke:var(--line)}
+.wchart text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.wchart .avg{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.wchart circle{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+.legend .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--accent);background:var(--surface)}
+.legend .ln{width:16px;height:3px;border-radius:2px;background:var(--accent)}
+.x-del{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:0 2px 0 8px}
+.danger-t{color:var(--warn)!important}
+.tab{min-width:0;overflow:hidden}
+.row.tot span:last-child{white-space:normal}
+.fld input,.fld select{min-width:0;max-width:100%;box-sizing:border-box}
+.fld{grid-template-columns:minmax(0,1fr)}
+@media (max-width:419px){.tab{font-size:10.5px}}
+@media (max-width:339px){.tab .tl{display:none}.tab{padding:10px 0}}
+@media (max-width:359px){.tab{font-size:10px}.tab svg{width:20px;height:20px}.mrow{grid-template-columns:28px minmax(0,1fr) auto;gap:5px}.eat{width:26px;height:26px}}
+.meal .subn{display:block;font-size:12px;color:var(--accent);margin-top:2px;overflow-wrap:anywhere}
+/* QA fixes: narrow screens & long texts */
+.row span:last-child{white-space:nowrap;flex-shrink:0;text-align:right}
+.sheet{overflow-x:hidden}
+.sheet .in{grid-template-columns:minmax(0,1fr)}
+.alt .a{flex:1 1 auto}
+.alt .b{white-space:normal;flex:0 0 auto;max-width:48%}
+.kv{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+.kv span{overflow-wrap:anywhere;line-height:1.25}
+.banner{flex-wrap:wrap}
+.banner span{flex:1 1 170px}
+.meal .n,.item .nm,.alt .a,.row span:first-child{overflow-wrap:anywhere}
+@media (max-width:359px){
+  .brand h1{font-size:17px}
+  .brand .k{display:none}
+  .meal{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:12px}
+  .day{font-size:12px}
+  .tab{font-size:11px}
+  .meter .val{font-size:18px}
+  .meters{gap:10px}
+  .big{font-size:28px}
+  .seg button{min-width:fit-content;flex:1 1 auto;padding:10px}
+  .trio{gap:6px}
+  .fld input,.fld select{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+<nav class="tabs" aria-label="Розділи"><div role="tablist" id="tabs"></div></nav>
+<div id="layer"></div>
+<div id="intro"></div>
+
+<script>
+const DATA={"products": [{"n": "Куряче філе", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 239, "kg": 239, "ed": 1, "kc": 110, "p": 23, "f": 1.5, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Куряче стегно (з кісткою)", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 169, "kg": 169, "ed": 0.75, "kc": 185, "p": 18, "f": 12.5, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Куряча гомілка", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 118.8, "kg": 118.8, "ed": 0.7, "kc": 160, "p": 18, "f": 9.5, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Фарш курячий з філе", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 269, "kg": 269, "ed": 1, "kc": 140, "p": 20, "f": 6.5, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Фарш свино-яловичий", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 279.4, "kg": 279.4, "ed": 1, "kc": 260, "p": 16, "f": 21, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Індиче філе", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 477.4, "kg": 477.4, "ed": 1, "kc": 115, "p": 24, "f": 1.5, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Печінка яловича", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 149, "kg": 149, "ed": 1, "kc": 125, "p": 20, "f": 3.5, "c": 4, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Свинина (гуляш)", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 234, "kg": 234, "ed": 1, "kc": 230, "p": 17, "f": 18, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Тунець у розсолі «Повна Чаша»", "cat": "М'ясо, риба", "pack": "банка 185 г", "w": 185, "pr": 57.99, "kg": 313.45945945946, "ed": 1, "kc": 105, "p": 23, "f": 1, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026", "fish": 1}, {"n": "Хек / минтай заморожений", "cat": "М'ясо, риба", "pack": null, "w": null, "pr": null, "kg": null, "ed": 1, "kc": 86, "p": 16.6, "f": 2.2, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026", "fish": 1}, {"n": "Яйця С1 «Ситий двір»", "cat": "Молочне, яйця", "pack": "10 шт ≈ 550 г", "w": 550, "pr": 83.45, "kg": 151.727272727273, "ed": 0.9, "kc": 155, "p": 12.7, "f": 11, "c": 0.7, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Сир кисломолочний 5% «Премія»", "cat": "Молочне, яйця", "pack": "340 г", "w": 340, "pr": 79.99, "kg": 235.264705882353, "ed": 1, "kc": 121, "p": 17, "f": 5, "c": 1.8, "gl": "", "lac": "так", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Сир кисломолочний 9% «Яготинський»", "cat": "Молочне, яйця", "pack": "350 г", "w": 350, "pr": 114, "kg": 325.714285714286, "ed": 1, "kc": 159, "p": 16.7, "f": 9, "c": 2, "gl": "", "lac": "так", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Молоко 2,5% «Селянське»", "cat": "Молочне, яйця", "pack": "900 г", "w": 900, "pr": 59.99, "kg": 66.6555555555556, "ed": 1, "kc": 52, "p": 2.9, "f": 2.5, "c": 4.7, "gl": "", "lac": "так", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Кефір 2,5%", "cat": "Молочне, яйця", "pack": null, "w": null, "pr": null, "kg": null, "ed": 1, "kc": 51, "p": 2.9, "f": 2.5, "c": 4, "gl": "", "lac": "так", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Сир твердий «Радамер» 45%", "cat": "Молочне, яйця", "pack": "100 г", "w": 100, "pr": 52.9, "kg": 529, "ed": 1, "kc": 360, "p": 25, "f": 28, "c": 0, "gl": "", "lac": "так", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Сметана 15%", "cat": "Молочне, яйця", "pack": null, "w": null, "pr": null, "kg": null, "ed": 1, "kc": 160, "p": 2.6, "f": 15, "c": 3, "gl": "", "lac": "так", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Гречка «Ситий двір»", "cat": "Крупи, гарніри", "pack": "1 кг", "w": 1000, "pr": 109, "kg": 109, "ed": 1, "kc": 330, "p": 12.6, "f": 3.3, "c": 62, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Вівсяні пластівці «Премія»", "cat": "Крупи, гарніри", "pack": "500 г", "w": 500, "pr": 51.49, "kg": 102.98, "ed": 1, "kc": 360, "p": 12, "f": 6.5, "c": 60, "gl": "сліди", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Рис круглий «Ситий двір»", "cat": "Крупи, гарніри", "pack": "1 кг", "w": 1000, "pr": 89.49, "kg": 89.49, "ed": 1, "kc": 340, "p": 7, "f": 1, "c": 75, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Макарони пера «Повна Чаша»", "cat": "Крупи, гарніри", "pack": "1 кг", "w": 1000, "pr": 36.99, "kg": 36.99, "ed": 1, "kc": 350, "p": 12, "f": 1.5, "c": 70, "gl": "так", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Кус-кус птітім «Trapeza»", "cat": "Крупи, гарніри", "pack": "500 г", "w": 500, "pr": 99, "kg": 198, "ed": 1, "kc": 360, "p": 12.5, "f": 1, "c": 72, "gl": "так", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Булгур «Attuale»", "cat": "Крупи, гарніри", "pack": "1 кг", "w": 1000, "pr": 99, "kg": 99, "ed": 1, "kc": 345, "p": 12, "f": 1.5, "c": 69, "gl": "так", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Картопля біла", "cat": "Крупи, гарніри", "pack": "ваговий", "w": 1000, "pr": 39.5, "kg": 39.5, "ed": 0.85, "kc": 77, "p": 2, "f": 0.1, "c": 17, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Хліб пшеничний", "cat": "Крупи, гарніри", "pack": null, "w": null, "pr": null, "kg": null, "ed": 1, "kc": 250, "p": 8, "f": 3, "c": 48, "gl": "так", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Лаваш", "cat": "Крупи, гарніри", "pack": null, "w": null, "pr": null, "kg": null, "ed": 1, "kc": 275, "p": 9, "f": 1.2, "c": 56, "gl": "так", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Морква", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 17.5, "kg": 17.5, "ed": 0.9, "kc": 35, "p": 1.3, "f": 0.1, "c": 7, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Цибуля ріпчаста", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 20, "kg": 20, "ed": 0.9, "kc": 41, "p": 1.4, "f": 0.2, "c": 8, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Огірок", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 87.5, "kg": 87.5, "ed": 1, "kc": 15, "p": 0.8, "f": 0.1, "c": 2.8, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Помідор", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 77.5, "kg": 77.5, "ed": 1, "kc": 20, "p": 0.9, "f": 0.2, "c": 3.9, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Перець солодкий червоний", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 99, "kg": 99, "ed": 0.85, "kc": 27, "p": 1, "f": 0.3, "c": 5.3, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Кабачок", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 51.5, "kg": 51.5, "ed": 0.95, "kc": 24, "p": 0.6, "f": 0.3, "c": 4.6, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Капуста білоголова", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 22, "kg": 22, "ed": 0.9, "kc": 27, "p": 1.8, "f": 0.1, "c": 4.7, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Броколі", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 82.5, "kg": 82.5, "ed": 0.9, "kc": 34, "p": 2.8, "f": 0.4, "c": 6.6, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Банан", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 82.2, "kg": 82.2, "ed": 0.65, "kc": 96, "p": 1.5, "f": 0.5, "c": 21, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Яблуко Гала", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 26, "kg": 26, "ed": 0.9, "kc": 52, "p": 0.3, "f": 0.2, "c": 12, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Часник", "cat": "Овочі, фрукти", "pack": "ваговий", "w": 1000, "pr": 164, "kg": 164, "ed": 0.85, "kc": 149, "p": 6.4, "f": 0.5, "c": 30, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Квасоля відварена «Верес»", "cat": "Інше", "pack": "банка 200 г", "w": 200, "pr": 52.49, "kg": 262.45, "ed": 1, "kc": 100, "p": 7, "f": 0.5, "c": 17, "gl": "", "lac": "", "bob": "так", "src": "Сільпо, 7–8.10.2026"}, {"n": "Олія соняшникова «Щедрий Дар»", "cat": "Інше", "pack": "0,85 л ≈ 780 г", "w": 780, "pr": 98.99, "kg": 126.910256410256, "ed": 1, "kc": 899, "p": 0, "f": 99.9, "c": 0, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Арахісова паста", "cat": "Інше", "pack": "350 г", "w": 350, "pr": 136.4, "kg": 389.7142857142857, "ed": 1, "kc": 590, "p": 25, "f": 50, "c": 16, "gl": "", "lac": "", "bob": "так", "src": "АТБ, 19.10.2026"}, {"n": "Мед", "cat": "Інше", "pack": "250 г", "w": 250, "pr": 67.3, "kg": 269.2, "ed": 1, "kc": 304, "p": 0.3, "f": 0, "c": 82, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026"}, {"n": "Томатна паста «Верес» 25%", "cat": "Інше", "pack": "130 г", "w": 130, "pr": 32.99, "kg": 253.769230769231, "ed": 1, "kc": 82, "p": 4.3, "f": 0.5, "c": 16, "gl": "", "lac": "", "bob": "", "src": "Сільпо, 7–8.10.2026"}, {"n": "Протеїн сироватковий", "cat": "Спортпит (опційно)", "pack": "1 кг", "w": 1000, "pr": 1395, "kg": 1395.0, "ed": 1, "kc": 380, "p": 75, "f": 6, "c": 8, "gl": "", "lac": "так", "bob": "", "src": "tabletki.ua, 19.10.2026"}, {"n": "Молоко безлактозне 2,5% «Галичина»", "cat": "Молочне, яйця", "pack": "870 г", "w": 870, "pr": 69.4, "kg": 79.77011494252874, "ed": 1, "kc": 52, "p": 2.9, "f": 2.5, "c": 4.7, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026"}, {"n": "Сир кисломолочний безлактозний 5% «Український»", "cat": "Молочне, яйця", "pack": "350 г", "w": 350, "pr": 77.9, "kg": 222.57142857142858, "ed": 1, "kc": 121, "p": 17, "f": 5, "c": 2, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026"}, {"n": "Сир Гауда без лактози 45% «SOT»", "cat": "Молочне, яйця", "pack": "150 г", "w": 150, "pr": 99.6, "kg": 663.9999999999999, "ed": 1, "kc": 350, "p": 25, "f": 27, "c": 0, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026"}, {"n": "Йогурт безлактозний без цукру 2,2% «Галичина»", "cat": "Молочне, яйця", "pack": "300 г", "w": 300, "pr": 41.4, "kg": 137.99999999999997, "ed": 1, "kc": 60, "p": 3.5, "f": 2.2, "c": 5, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026"}, {"n": "Хек тушка заморожений", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 229.49, "kg": 229.49, "ed": 0.85, "kc": 86, "p": 16.6, "f": 2.2, "c": 0, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026", "fish": 1}, {"n": "Минтай тушка заморожений", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 240.95, "kg": 240.95, "ed": 0.8, "kc": 72, "p": 15.9, "f": 0.9, "c": 0, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026", "fish": 1}, {"n": "Скумбрія атлантична заморожена", "cat": "М'ясо, риба", "pack": "ваговий", "w": 1000, "pr": 339.9, "kg": 339.9, "ed": 0.7, "kc": 191, "p": 18, "f": 13, "c": 0, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026", "fish": 1}, {"n": "Фарш з хека «Veladis»", "cat": "М'ясо, риба", "pack": "500 г", "w": 500, "pr": 78.9, "kg": 157.8, "ed": 1, "kc": 75, "p": 15, "f": 1.3, "c": 0, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026", "fish": 1}, {"n": "Скумбрія натуральна з олією, консерва «Своя Лінія»", "cat": "М'ясо, риба", "pack": "банка 240 г", "w": 240, "pr": 114.5, "kg": 477.08333333333337, "ed": 1, "kc": 200, "p": 18, "f": 14, "c": 0, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026", "fish": 1}, {"n": "Оселедець філе-шматочки в олії «Своя лінія»", "cat": "М'ясо, риба", "pack": "300 г", "w": 300, "pr": 103.9, "kg": 346.3333333333333, "ed": 1, "kc": 230, "p": 15, "f": 19, "c": 0, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026", "fish": 1}, {"n": "Хлібці рисові «День у День»", "cat": "Крупи, гарніри", "pack": "110 г", "w": 110, "pr": 35.7, "kg": 324.54545454545456, "ed": 1, "kc": 380, "p": 8, "f": 3, "c": 80, "gl": "", "lac": "", "bob": "", "src": "АТБ, 19.10.2026"}, {"n": "Арахіс смажений солоний «Своя Лінія»", "cat": "Інше", "pack": "120 г", "w": 120, "pr": 35.8, "kg": 298.33333333333326, "ed": 1, "kc": 600, "p": 26, "f": 50, "c": 10, "gl": "", "lac": "", "bob": "так", "src": "АТБ, 19.10.2026"}], "dishes": {"Вівсянка з бананом на молоці": {"t": "Сніданок", "i": [["Вівсяні пластівці «Премія»", 80], ["Молоко 2,5% «Селянське»", 200], ["Банан", 150]], "ma": false, "tm": 10, "r": ["Закип'яти молоко, всип пластівці, вари 3–5 хв, помішуючи.", "Банан наріж кружальцями й додай зверху."]}, "Омлет з сиром і помідорами": {"t": "Сніданок", "i": [["Яйця С1 «Ситий двір»", 165], ["Сир твердий «Радамер» 45%", 30], ["Помідор", 100], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": false, "tm": 10, "r": ["Збий яйця з дрібкою солі.", "Помідор наріж, сир натри.", "Вилий яйця на розігріту сковороду з олією, зверху помідор і сир.", "Готуй під кришкою 5–6 хв на середньому вогні."]}, "Сир кисломолочний з бананом": {"t": "Сніданок", "i": [["Сир кисломолочний 5% «Премія»", 200], ["Банан", 150]], "ma": false, "tm": 3, "r": ["Розімни сир виделкою.", "Додай нарізаний банан, перемішай."]}, "Гречка з курячим філе": {"t": "Основна", "i": [["Гречка «Ситий двір»", 100], ["Куряче філе", 200], ["Цибуля ріпчаста", 30], ["Морква", 50], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": true, "tm": 30, "r": ["Гречку промий і вари 15–20 хв у підсоленій воді (1:2).", "Філе наріж кубиком, обсмаж на олії 7–8 хв.", "Додай нарізану цибулю й терту моркву, туши ще 5 хв.", "Змішай з гречкою або подавай поруч."]}, "Котлети з курячого фаршу без хліба + картопля": {"t": "Основна", "i": [["Фарш курячий з філе", 200], ["Яйця С1 «Ситий двір»", 55], ["Цибуля ріпчаста", 40], ["Картопля біла", 300], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": true, "tm": 40, "r": ["Картоплю почисть і зварі 20 хв.", "Фарш змішай з яйцем, дрібно нарізаною цибулею, сіллю й перцем.", "Сформуй котлети, обсмаж по 4–5 хв з кожного боку, потім 5 хв під кришкою.", "Подавай з картоплею."]}, "Макарони по-флотськи": {"t": "Основна", "i": [["Макарони пера «Повна Чаша»", 100], ["Фарш свино-яловичий", 150], ["Цибуля ріпчаста", 40], ["Томатна паста «Верес» 25%", 20]], "ma": true, "tm": 25, "r": ["Відвари макарони за інструкцією на пачці.", "Обсмаж фарш з цибулею 10 хв, розбиваючи грудочки.", "Додай томатну пасту й 50 мл води, туши 3 хв.", "Змішай з макаронами."]}, "Кус-кус з куркою і овочами": {"t": "Основна", "i": [["Кус-кус птітім «Trapeza»", 80], ["Куряче філе", 180], ["Перець солодкий червоний", 80], ["Кабачок", 100], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": true, "tm": 25, "r": ["Залий кус-кус окропом 1:1,5, накрий на 5–10 хв.", "Філе наріж, обсмаж 7 хв.", "Додай перець і кабачок кубиком, туши 5–7 хв.", "Змішай з кус-кусом, посоли."]}, "Курячі стегна запечені з картоплею": {"t": "Основна", "i": [["Куряче стегно (з кісткою)", 350], ["Картопля біла", 300], ["Часник", 10], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": true, "tm": 55, "r": ["Розігрій духовку до 200 °C.", "Картоплю наріж часточками, змішай з олією, сіллю й часником.", "Стегна посоли, виклади на картоплю.", "Запікай 45–50 хв до золотистої скоринки."]}, "Печінка з цибулею і гречкою": {"t": "Основна", "i": [["Печінка яловича", 200], ["Цибуля ріпчаста", 80], ["Гречка «Ситий двір»", 90], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": false, "tm": 30, "r": ["Відвари гречку 15–20 хв.", "Печінку наріж смужками, обсмаж 3–4 хв на сильному вогні.", "Додай цибулю півкільцями, туши 5–7 хв. Посоли в кінці.", "Подавай з гречкою."]}, "Гомілки тушковані з булгуром": {"t": "Основна", "i": [["Куряча гомілка", 350], ["Булгур «Attuale»", 90], ["Морква", 60], ["Цибуля ріпчаста", 40]], "ma": true, "tm": 50, "r": ["Гомілки обсмаж до скоринки 8–10 хв.", "Додай моркву й цибулю, 200 мл води, туши під кришкою 25 хв.", "Додай булгур і ще 200 мл води, вари 15 хв до готовності."]}, "Рис з куркою і броколі": {"t": "Основна", "i": [["Рис круглий «Ситий двір»", 90], ["Куряче філе", 180], ["Броколі", 150], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": true, "tm": 30, "r": ["Відвари рис 15–18 хв (1:2).", "Філе наріж, обсмаж 7–8 хв.", "Броколі розбери на суцвіття, відвари 4 хв або обсмаж разом з куркою.", "Змішай, посоли."]}, "Гуляш зі свинини з гречкою": {"t": "Основна", "i": [["Свинина (гуляш)", 180], ["Гречка «Ситий двір»", 90], ["Цибуля ріпчаста", 50], ["Морква", 50], ["Томатна паста «Верес» 25%", 20]], "ma": true, "tm": 60, "r": ["Свинину наріж кубиком, обсмаж 10 хв.", "Додай цибулю, моркву, томатну пасту й 300 мл води.", "Туши під кришкою 40 хв.", "Поки тушкується — відвари гречку."]}, "Квасоля з куркою в томаті": {"t": "Основна", "i": [["Квасоля відварена «Верес»", 200], ["Куряче філе", 150], ["Цибуля ріпчаста", 40], ["Томатна паста «Верес» 25%", 20]], "ma": true, "tm": 25, "r": ["Філе наріж, обсмаж 7 хв з цибулею.", "Додай квасолю без рідини й томатну пасту з 100 мл води.", "Туши 10 хв, посоли й поперчи."]}, "Тунець з картоплею і огірком": {"t": "Основна", "i": [["Тунець у розсолі «Повна Чаша»", 185], ["Картопля біла", 250], ["Огірок", 150]], "ma": false, "tm": 25, "r": ["Картоплю відвари в мундирі 20 хв, почисть, наріж.", "Злий з тунця розсіл.", "Змішай картоплю, тунець і нарізаний огірок, посоли."]}, "Салат з тунцем і яйцем": {"t": "Перекус", "i": [["Тунець у розсолі «Повна Чаша»", 185], ["Яйця С1 «Ситий двір»", 110], ["Огірок", 150], ["Помідор", 150]], "ma": false, "tm": 15, "r": ["Яйця звари круто 10 хв, остуди й наріж.", "Огірок і помідор наріж.", "Змішай з тунцем без розсолу, посоли."]}, "Домашній гейнер": {"t": "Перекус", "i": [["Молоко 2,5% «Селянське»", 300], ["Вівсяні пластівці «Премія»", 60], ["Банан", 150], ["Арахісова паста", 30]], "ma": false, "go": true, "tm": 5, "r": ["Усе склади в блендер: молоко, пластівці, банан, арахісову пасту.", "Збивай 30–40 с до однорідності."]}, "Сир 9% з яблуком": {"t": "Перекус", "i": [["Сир кисломолочний 9% «Яготинський»", 180], ["Яблуко Гала", 150]], "ma": false, "go": true, "tm": 3, "r": ["Яблуко натри або наріж.", "Змішай із сиром."]}, "Яєчня з картоплею і цибулею": {"t": "Сніданок", "i": [["Яйця С1 «Ситий двір»", 165], ["Картопля біла", 250], ["Цибуля ріпчаста", 50], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": false, "tm": 25, "r": ["Картоплю наріж тонкими скибками, смаж на олії 12–15 хв, перевертаючи.", "Додай цибулю, смаж ще 3 хв.", "Розбий зверху яйця, посоли, готуй під кришкою 4–5 хв."]}, "Сирники вівсяні з бананом": {"t": "Сніданок", "i": [["Сир кисломолочний 5% «Премія»", 200], ["Яйця С1 «Ситий двір»", 55], ["Вівсяні пластівці «Премія»", 30], ["Банан", 100], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": false, "tm": 25, "r": ["Розімни сир з бананом.", "Додай яйце й пластівці, перемішай, дай постояти 5 хв.", "Сформуй сирники, смаж на олії по 3–4 хв з кожного боку на середньому вогні."]}, "Гомілки в паприці з картоплею": {"t": "Основна", "i": [["Куряча гомілка", 400], ["Картопля біла", 350], ["Часник", 10], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": true, "tm": 55, "r": ["Розігрій духовку до 200 °C.", "Гомілки натри сіллю, паприкою й часником.", "Картоплю наріж часточками, змішай з олією.", "Запікай усе разом 45–50 хв."]}, "Курячі стегна з гречкою і овочами": {"t": "Основна", "i": [["Куряче стегно (з кісткою)", 300], ["Гречка «Ситий двір»", 100], ["Морква", 60], ["Цибуля ріпчаста", 40], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": true, "tm": 50, "r": ["Стегна обсмаж зі шкірки 8 хв.", "Додай моркву й цибулю, обсмаж 3 хв.", "Всип гречку, залий 250 мл води, посоли.", "Туши під кришкою 25 хв на слабкому вогні."]}, "Курячий суп з локшиною (заготовка)": {"t": "Основна", "i": [["Куряча гомілка", 250], ["Картопля біла", 200], ["Морква", 60], ["Цибуля ріпчаста", 40], ["Макарони пера «Повна Чаша»", 50]], "ma": true, "tm": 50, "r": ["Гомілки залий 1,5 л води, вари 25 хв, знімаючи піну.", "Додай картоплю кубиком і моркву, вари 10 хв.", "Додай цибулю й макарони, вари ще 8–10 хв. Посоли."]}, "Макарони з тунцем і помідорами": {"t": "Основна", "i": [["Макарони пера «Повна Чаша»", 120], ["Тунець у розсолі «Повна Чаша»", 185], ["Помідор", 150], ["Цибуля ріпчаста", 30], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": false, "tm": 20, "r": ["Відвари макарони.", "На олії обсмаж цибулю 3 хв, додай нарізані помідори, туши 5 хв.", "Додай тунець без розсолу, прогрій 2 хв і змішай з макаронами."]}, "Бюджетний гейнер": {"t": "Перекус", "i": [["Молоко 2,5% «Селянське»", 400], ["Вівсяні пластівці «Премія»", 70], ["Банан", 150]], "ma": false, "go": true, "tm": 5, "r": ["Молоко, пластівці й банан склади в блендер.", "Збивай 30–40 с. Пластівці можна замочити з вечора — буде ніжніше."]}, "Омлет з кабачком і помідорами": {"t": "Сніданок", "i": [["Яйця С1 «Ситий двір»", 165], ["Кабачок", 150], ["Помідор", 100], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": true, "tm": 15, "r": ["Кабачок наріж кружальцями, обсмаж 5 хв.", "Додай помідор, залий збитими яйцями.", "Готуй під кришкою 5–6 хв."]}, "Капуста тушкована з курячим фаршем": {"t": "Основна", "i": [["Фарш курячий з філе", 150], ["Капуста білоголова", 300], ["Морква", 50], ["Цибуля ріпчаста", 40], ["Томатна паста «Верес» 25%", 20], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": true, "tm": 45, "r": ["Обсмаж фарш з цибулею й морквою 8 хв.", "Додай нашатковану капусту й 100 мл води.", "Туши під кришкою 25 хв, у кінці додай томатну пасту, посоли."]}, "Куряче філе з овочами на деку": {"t": "Основна", "i": [["Куряче філе", 200], ["Кабачок", 150], ["Перець солодкий червоний", 100], ["Цибуля ріпчаста", 40], ["Картопля біла", 150], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": true, "tm": 35, "r": ["Розігрій духовку до 200 °C.", "Філе, кабачок, перець, цибулю й картоплю наріж шматочками.", "Змішай з олією, сіллю й спеціями, виклади на деко.", "Запікай 25–30 хв."]}, "Сир 5% з яблуком": {"t": "Перекус", "i": [["Сир кисломолочний 5% «Премія»", 200], ["Яблуко Гала", 150]], "ma": true, "go": true, "tm": 3, "r": ["Яблуко наріж або натри.", "Змішай із сиром. Можна взяти в контейнері з собою."]}, "Яйця варені з огірком": {"t": "Перекус", "i": [["Яйця С1 «Ситий двір»", 165], ["Огірок", 150]], "ma": false, "go": true, "tm": 12, "r": ["Яйця вари 10 хв після закипання.", "Остуди в холодній воді. Огірок наріж. Беруться з собою."]}, "Вівсянка на воді з яблуком і бананом": {"t": "Сніданок", "i": [["Вівсяні пластівці «Премія»", 80], ["Яблуко Гала", 150], ["Банан", 100]], "ma": false, "tm": 10, "r": ["Пластівці залий 250 мл води, вари 4–5 хв.", "Додай нарізані яблуко й банан."]}, "Рисова каша з бананом на воді": {"t": "Сніданок", "i": [["Рис круглий «Ситий двір»", 80], ["Банан", 150]], "ma": false, "tm": 25, "r": ["Рис промий, вари у 250 мл води 20 хв на слабкому вогні.", "Додай розім'ятий банан, перемішай."]}, "Гречка з курячим філе і огірком": {"t": "Сніданок", "i": [["Гречка «Ситий двір»", 70], ["Куряче філе", 150], ["Огірок", 150], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": true, "tm": 30, "r": ["Відвари гречку 15–20 хв.", "Філе обсмаж або відвари, наріж.", "Подавай з огірком. Добре готувати наперед."]}, "Картопля з курячим філе і цибулею": {"t": "Сніданок", "i": [["Картопля біла", 250], ["Куряче філе", 150], ["Цибуля ріпчаста", 40], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": false, "tm": 25, "r": ["Картоплю наріж кубиком, смаж на олії 12 хв.", "Додай філе кубиком і цибулю, смаж ще 8–10 хв до готовності."]}, "Рис з тунцем і огірком": {"t": "Сніданок", "i": [["Рис круглий «Ситий двір»", 70], ["Тунець у розсолі «Повна Чаша»", 185], ["Огірок", 150]], "ma": false, "tm": 20, "r": ["Відвари рис 15–18 хв.", "Змішай з тунцем без розсолу, подавай з огірком."]}, "Куряче філе з кабачком і рисом": {"t": "Сніданок", "i": [["Куряче філе", 150], ["Кабачок", 150], ["Помідор", 100], ["Рис круглий «Ситий двір»", 50], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": true, "tm": 30, "r": ["Відвари рис.", "Філе обсмаж 7 хв, додай кабачок і помідор, туши 7 хв.", "Подавай з рисом."]}, "Тунець з огірком і помідором": {"t": "Перекус", "i": [["Тунець у розсолі «Повна Чаша»", 185], ["Огірок", 150], ["Помідор", 150]], "ma": false, "tm": 5, "r": ["Злий розсіл з тунця.", "Наріж огірок і помідор, змішай, посоли."]}, "Холодне куряче філе з овочами": {"t": "Перекус", "i": [["Куряче філе", 150], ["Огірок", 150], ["Перець солодкий червоний", 100]], "ma": true, "go": true, "tm": 25, "r": ["Філе відвари 20 хв або запечи, остуди.", "Наріж скибками, поклади в контейнер з нарізаними огірком і перцем."]}, "Індичка з огірком": {"t": "Перекус", "i": [["Індиче філе", 150], ["Огірок", 150]], "ma": true, "go": true, "tm": 25, "r": ["Філе індички відвари 20 хв або запечи, остуди.", "Наріж і поклади в контейнер з огірком."]}, "Гречка з тунцем": {"t": "Перекус", "i": [["Гречка «Ситий двір»", 50], ["Тунець у розсолі «Повна Чаша»", 185], ["Огірок", 100]], "ma": false, "tm": 20, "r": ["Відвари гречку.", "Змішай з тунцем без розсолу, подавай з огірком."]}, "Банан з арахісовою пастою": {"t": "Перекус", "i": [["Банан", 150], ["Арахісова паста", 25]], "ma": false, "go": true, "tm": 1, "r": ["Банан розріж уздовж і намаж пастою. Або просто їж по черзі."]}, "Печене яблуко з вівсянкою і медом": {"t": "Перекус", "i": [["Яблуко Гала", 250], ["Вівсяні пластівці «Премія»", 30], ["Мед", 10]], "ma": false, "tm": 25, "r": ["Розігрій духовку до 180 °C.", "Яблуко розріж навпіл, вийми серцевину.", "Наповни пластівцями, полий медом, запікай 20 хв."]}, "Хек запечений з картоплею і морквою": {"t": "Основна", "i": [["Хек тушка заморожений", 300], ["Картопля біла", 300], ["Морква", 80], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": true, "tm": 50, "r": ["Розморозь хек у холодильнику з вечора, почисть і наріж порціями.", "Розігрій духовку до 200 °C. Картоплю й моркву наріж, змішай з олією й сіллю.", "Запікай овочі 20 хв, потім виклади рибу зверху й пече ще 20 хв."]}, "Минтай тушкований з рисом і овочами": {"t": "Основна", "i": [["Минтай тушка заморожений", 300], ["Рис круглий «Ситий двір»", 80], ["Морква", 60], ["Цибуля ріпчаста", 40], ["Томатна паста «Верес» 25%", 20], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": true, "tm": 40, "r": ["Розморозь минтай, наріж порціями.", "Обсмаж цибулю й моркву 5 хв, додай томатну пасту й 150 мл води.", "Виклади рибу в соус, туши під кришкою 15 хв.", "Поки тушкується — відвари рис."]}, "Скумбрія запечена з картоплею": {"t": "Основна", "i": [["Скумбрія атлантична заморожена", 300], ["Картопля біла", 300], ["Цибуля ріпчаста", 40], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": true, "tm": 45, "r": ["Розморозь скумбрію, почисть, розріж на шматки.", "Картоплю наріж часточками з цибулею й олією.", "Запікай при 200 °C 20 хв, потім додай скумбрію й пече ще 20 хв."]}, "Рибні котлети з хека з гречкою": {"t": "Основна", "i": [["Фарш з хека «Veladis»", 300], ["Яйця С1 «Ситий двір»", 55], ["Цибуля ріпчаста", 40], ["Гречка «Ситий двір»", 80], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": true, "tm": 40, "r": ["Розморозь фарш, відіжми зайву рідину.", "Додай яйце, дрібно нарізану цибулю, сіль, перець; сформуй котлети.", "Смаж по 4 хв з кожного боку, потім 5 хв під кришкою.", "Подавай з вареною гречкою."]}, "Гречка зі скумбрією консервованою і огірком": {"t": "Основна", "i": [["Скумбрія натуральна з олією, консерва «Своя Лінія»", 240], ["Гречка «Ситий двір»", 80], ["Огірок", 150]], "ma": false, "tm": 20, "r": ["Відвари гречку 15–20 хв.", "Відкрий консерву, розбери скумбрію виделкою.", "Подавай з гречкою й нарізаним огірком."]}, "Оселедець з картоплею і цибулею": {"t": "Основна", "i": [["Оселедець філе-шматочки в олії «Своя лінія»", 150], ["Картопля біла", 350], ["Цибуля ріпчаста", 40]], "ma": false, "tm": 25, "r": ["Картоплю відвари 20 хв, наріж.", "Цибулю наріж кільцями.", "Виклади оселедець без зайвої олії поверх картоплі з цибулею."]}, "Вівсянка на безлактозному молоці з бананом": {"t": "Сніданок", "i": [["Вівсяні пластівці «Премія»", 80], ["Молоко безлактозне 2,5% «Галичина»", 250], ["Банан", 150]], "ma": false, "tm": 10, "r": ["Закип'яти безлактозне молоко, всип пластівці, вари 3–5 хв.", "Додай нарізаний банан."]}, "Сирники з безлактозного сиру": {"t": "Сніданок", "i": [["Сир кисломолочний безлактозний 5% «Український»", 250], ["Яйця С1 «Ситий двір»", 55], ["Вівсяні пластівці «Премія»", 30], ["Банан", 100], ["Олія соняшникова «Щедрий Дар»", 10]], "ma": false, "tm": 25, "r": ["Розімни безлактозний сир з бананом.", "Додай яйце й пластівці, постій 5 хв.", "Сформуй сирники, смаж по 3–4 хв з кожного боку."]}, "Омлет з безлактозною гаудою і помідорами": {"t": "Сніданок", "i": [["Яйця С1 «Ситий двір»", 165], ["Сир Гауда без лактози 45% «SOT»", 30], ["Помідор", 100], ["Олія соняшникова «Щедрий Дар»", 5]], "ma": false, "tm": 10, "r": ["Збий яйця з сіллю, гауду натри, помідор наріж.", "Вилий яйця на сковороду з олією, зверху помідор і сир.", "Готуй під кришкою 5–6 хв."]}, "Рисові хлібці з яйцем і огірком": {"t": "Сніданок", "i": [["Хлібці рисові «День у День»", 40], ["Яйця С1 «Ситий двір»", 110], ["Огірок", 100]], "ma": false, "tm": 12, "r": ["Звари яйця 10 хв, остуди.", "Наріж яйця й огірок, виклади на хлібці."]}, "Протеїновий шейк з бананом на воді": {"t": "Перекус", "i": [["Протеїн сироватковий", 35], ["Банан", 150]], "ma": false, "tm": 3, "go": true, "r": ["Протеїн, банан і 300 мл холодної води збий у блендері або шейкері.", "Без блендера: банан розімни, збий у шейкері з протеїном і водою."]}, "Гейнер з протеїном на безлактозному молоці": {"t": "Перекус", "i": [["Протеїн сироватковий", 30], ["Молоко безлактозне 2,5% «Галичина»", 300], ["Банан", 120], ["Вівсяні пластівці «Премія»", 40]], "ma": false, "tm": 5, "go": true, "r": ["Безлактозне молоко, протеїн, банан і пластівці склади в блендер.", "Збивай 30–40 с. Можна взяти в пляшці з собою."]}, "Банан з арахісом": {"t": "Перекус", "i": [["Банан", 150], ["Арахіс смажений солоний «Своя Лінія»", 40]], "ma": false, "tm": 1, "go": true, "r": ["Нічого готувати не треба: банан і жменя арахісу. Зручно в дорогу."]}, "Рисові хлібці з арахісовою пастою і бананом": {"t": "Перекус", "i": [["Хлібці рисові «День у День»", 30], ["Арахісова паста", 25], ["Банан", 120]], "ma": false, "tm": 3, "go": true, "r": ["Намаж хлібці арахісовою пастою.", "Виклади зверху кружальця банана."]}, "Безлактозний йогурт з бананом і вівсянкою": {"t": "Перекус", "i": [["Йогурт безлактозний без цукру 2,2% «Галичина»", 300], ["Банан", 100], ["Вівсяні пластівці «Премія»", 30]], "ma": false, "tm": 3, "go": true, "r": ["Змішай йогурт з пластівцями й нарізаним бананом.", "Можна залишити на ніч у банці — буде як лінива вівсянка."]}, "Рисові хлібці з тунцем і огірком": {"t": "Перекус", "i": [["Хлібці рисові «День у День»", 30], ["Тунець у розсолі «Повна Чаша»", 185], ["Огірок", 100]], "ma": false, "tm": 5, "r": ["Злий розсіл з тунця, розімни виделкою.", "Виклади на хлібці з кружальцями огірка."]}, "Безлактозний сир з яблуком": {"t": "Перекус", "i": [["Сир кисломолочний безлактозний 5% «Український»", 200], ["Яблуко Гала", 150]], "ma": false, "tm": 3, "go": true, "r": ["Яблуко наріж, змішай із безлактозним сиром."]}, "Варені яйця з рисовими хлібцями": {"t": "Перекус", "i": [["Яйця С1 «Ситий двір»", 165], ["Хлібці рисові «День у День»", 20]], "ma": true, "tm": 12, "go": true, "r": ["Яйця вари 10 хв, остуди.", "Беруться з собою разом із хлібцями. Зберігати в холодильнику до 5 днів."]}, "Оселедець на рисових хлібцях з огірком": {"t": "Перекус", "i": [["Оселедець філе-шматочки в олії «Своя лінія»", 80], ["Хлібці рисові «День у День»", 30], ["Огірок", 100]], "ma": false, "tm": 5, "r": ["Виклади шматочки оселедця на хлібці.", "Зверху — кружальця огірка."]}, "Протеїновий сир з бананом": {"t": "Перекус", "i": [["Сир кисломолочний 5% «Премія»", 150], ["Протеїн сироватковий", 15], ["Банан", 100]], "ma": false, "tm": 3, "go": true, "r": ["Змішай сир із протеїном (додай 2–3 ложки води, якщо густо).", "Додай нарізаний банан."]}}, "weeks": {"Маса · Економ": {"Пн": [["8:00", "Яєчня з картоплею і цибулею", 1.2], ["13:00", "Гомілки в паприці з картоплею", 1], ["17:00", "Бюджетний гейнер", 1], ["20:00", "Курячі стегна з гречкою і овочами", 1]], "Вт": [["8:00", "Вівсянка з бананом на молоці", 1.5], ["13:00", "Курячий суп з локшиною (заготовка)", 1.5], ["17:00", "Яйця варені з огірком", 1], ["20:00", "Макарони по-флотськи", 1]], "Ср": [["8:00", "Яєчня з картоплею і цибулею", 1.2], ["13:00", "Печінка з цибулею і гречкою", 1.3], ["17:00", "Бюджетний гейнер", 1], ["20:00", "Гомілки тушковані з булгуром", 1]], "Чт": [["8:00", "Вівсянка з бананом на молоці", 1.2], ["13:00", "Курячі стегна з гречкою і овочами", 1], ["17:00", "Бюджетний гейнер", 0.8], ["20:00", "Макарони по-флотськи", 1]], "Пт": [["8:00", "Яєчня з картоплею і цибулею", 1.2], ["13:00", "Гуляш зі свинини з гречкою", 1], ["17:00", "Бюджетний гейнер", 0.8], ["20:00", "Курячий суп з локшиною (заготовка)", 1.5]], "Сб": [["9:00", "Яєчня з картоплею і цибулею", 1.2], ["13:00", "Гомілки в паприці з картоплею", 1], ["17:00", "Бюджетний гейнер", 1], ["20:00", "Макарони по-флотськи", 1]], "Нд": [["9:00", "Вівсянка з бананом на молоці", 1.5], ["13:00", "Гомілки тушковані з булгуром", 1.2], ["17:00", "Яйця варені з огірком", 1], ["20:00", "Макарони по-флотськи", 1]]}, "Маса · Стандарт": {"Пн": [["8:00", "Вівсянка з бананом на молоці", 1.2], ["13:00", "Гречка з курячим філе", 1.3], ["17:00", "Домашній гейнер", 1], ["20:00", "Котлети з курячого фаршу без хліба + картопля", 1]], "Вт": [["8:00", "Омлет з сиром і помідорами", 1.2], ["13:00", "Макарони по-флотськи", 1.3], ["17:00", "Сир 9% з яблуком", 1], ["20:00", "Курячі стегна запечені з картоплею", 1], ["21:30", "Яйця варені з огірком", 1]], "Ср": [["8:00", "Сир кисломолочний з бананом", 1.2], ["13:00", "Гомілки тушковані з булгуром", 1.3], ["17:00", "Домашній гейнер", 1], ["20:00", "Тунець з картоплею і огірком", 1], ["21:30", "Сир 9% з яблуком", 1]], "Чт": [["8:00", "Вівсянка з бананом на молоці", 1.2], ["13:00", "Печінка з цибулею і гречкою", 1.2], ["17:00", "Яйця варені з огірком", 1], ["20:00", "Рис з куркою і броколі", 1.5], ["21:30", "Яйця варені з огірком", 1]], "Пт": [["8:00", "Омлет з сиром і помідорами", 1.2], ["13:00", "Гуляш зі свинини з гречкою", 1.2], ["17:00", "Домашній гейнер", 1], ["20:00", "Квасоля з куркою в томаті", 1.2], ["21:30", "Сир кисломолочний з бананом", 1]], "Сб": [["9:00", "Сир кисломолочний з бананом", 1.2], ["13:00", "Кус-кус з куркою і овочами", 1.3], ["17:00", "Домашній гейнер", 1], ["20:00", "Котлети з курячого фаршу без хліба + картопля", 1], ["21:30", "Сир 9% з яблуком", 1]], "Нд": [["9:00", "Вівсянка з бананом на молоці", 1.2], ["13:00", "Курячі стегна запечені з картоплею", 1], ["17:00", "Домашній гейнер", 1], ["20:00", "Гречка з курячим філе", 1.3]]}, "Рельєф · Економ": {"Пн": [["8:00", "Омлет з кабачком і помідорами", 1], ["13:00", "Курячий суп з локшиною (заготовка)", 1.3], ["17:00", "Сир 5% з яблуком", 1], ["20:00", "Капуста тушкована з курячим фаршем", 1]], "Вт": [["8:00", "Сир кисломолочний з бананом", 1], ["13:00", "Печінка з цибулею і гречкою", 1], ["17:00", "Яйця варені з огірком", 1], ["20:00", "Курячий суп з локшиною (заготовка)", 0.9]], "Ср": [["8:00", "Сир кисломолочний з бананом", 1.3], ["13:00", "Капуста тушкована з курячим фаршем", 1.3], ["17:00", "Яйця варені з огірком", 1], ["20:00", "Гречка з курячим філе", 1]], "Чт": [["8:00", "Омлет з кабачком і помідорами", 1], ["13:00", "Гречка з курячим філе", 1], ["17:00", "Сир 5% з яблуком", 1], ["20:00", "Квасоля з куркою в томаті", 1.4]], "Пт": [["8:00", "Омлет з кабачком і помідорами", 1], ["13:00", "Курячий суп з локшиною (заготовка)", 1.3], ["17:00", "Яйця варені з огірком", 1], ["20:00", "Капуста тушкована з курячим фаршем", 1.2]], "Сб": [["9:00", "Омлет з кабачком і помідорами", 1], ["13:00", "Печінка з цибулею і гречкою", 0.8], ["17:00", "Сир 5% з яблуком", 1], ["20:00", "Гречка з курячим філе", 1]], "Нд": [["9:00", "Сир кисломолочний з бананом", 1], ["13:00", "Котлети з курячого фаршу без хліба + картопля", 1], ["17:00", "Яйця варені з огірком", 1], ["20:00", "Капуста тушкована з курячим фаршем", 1.6]]}, "Рельєф · Стандарт": {"Пн": [["8:00", "Омлет з сиром і помідорами", 1], ["13:00", "Гречка з курячим філе", 1], ["17:00", "Сир 5% з яблуком", 1], ["20:00", "Куряче філе з овочами на деку", 1]], "Вт": [["8:00", "Сир кисломолочний з бананом", 1], ["13:00", "Рис з куркою і броколі", 1], ["17:00", "Салат з тунцем і яйцем", 1], ["20:00", "Котлети з курячого фаршу без хліба + картопля", 0.8]], "Ср": [["8:00", "Омлет з кабачком і помідорами", 1], ["13:00", "Кус-кус з куркою і овочами", 1], ["17:00", "Сир 5% з яблуком", 1], ["20:00", "Куряче філе з овочами на деку", 1.4]], "Чт": [["8:00", "Вівсянка з бананом на молоці", 0.8], ["13:00", "Гречка з курячим філе", 1], ["17:00", "Салат з тунцем і яйцем", 1], ["20:00", "Квасоля з куркою в томаті", 1]], "Пт": [["8:00", "Омлет з сиром і помідорами", 1], ["13:00", "Рис з куркою і броколі", 1], ["17:00", "Сир 5% з яблуком", 1], ["20:00", "Котлети з курячого фаршу без хліба + картопля", 0.8]], "Сб": [["9:00", "Сир кисломолочний з бананом", 1.1], ["13:00", "Куряче філе з овочами на деку", 1.4], ["17:00", "Яйця варені з огірком", 1], ["20:00", "Кус-кус з куркою і овочами", 1]], "Нд": [["9:00", "Омлет з кабачком і помідорами", 1], ["13:00", "Гречка з курячим філе", 1], ["17:00", "Салат з тунцем і яйцем", 1], ["20:00", "Рис з куркою і броколі", 0.8]]}}, "priceDate": "Сільпо 7–8.10.2026 і АТБ 19.10.2026, без акцій"};
+const DAYS=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"];
+const LIFE=[["Сидяча",1.25,"до 5 тис. кроків"],["На ногах",1.4,"6–10 тис. кроків"],["Фізична",1.6,"10 тис.+ або фіз. праця"]];
+const CARDIO=[["Немає",0],["Швидка ходьба",4],["Біг",9],["Велосипед",7],["Скакалка",10],["Плавання",7],["Інше кардіо",5]];
+const STR_MET=6;
+const SAMPLE={sex:"Чоловік",w:65,h:178,age:22,life:0,strN:4,strMin:60,cardio:0,cN:0,cMin:0,cur:0,trend:"Стоїть",trendKg:0,goal:"Набір маси",budget:"Економ",want:0};
+const PROD=Object.fromEntries(DATA.products.map(p=>[p.n,p]));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString("uk-UA",{minimumFractionDigits:d,maximumFractionDigits:d});
+const r1=x=>Math.round(x*10)/10;
+
+/* ---- ingredient substitutes: [replacement|null(=прибрати), gram ratio | "k"(=same kcal), label] ---- */
+const SUBS={
+ "Молоко 2,5% «Селянське»":[["Молоко безлактозне 2,5% «Галичина»",1],["Кефір 2,5%",1],[null,0,"вода (замість молока)"]],
+ "Молоко безлактозне 2,5% «Галичина»":[["Молоко 2,5% «Селянське»",1],[null,0,"вода (замість молока)"]],
+ "Сир кисломолочний безлактозний 5% «Український»":[["Сир кисломолочний 5% «Премія»",1]],
+ "Сир Гауда без лактози 45% «SOT»":[["Сир твердий «Радамер» 45%",1],[null]],
+ "Йогурт безлактозний без цукру 2,2% «Галичина»":[["Сир кисломолочний безлактозний 5% «Український»",.7]],
+ "Протеїн сироватковий":[[null]],
+ "Хлібці рисові «День у День»":[[null]],
+ "Арахіс смажений солоний «Своя Лінія»":[[null]],
+ "Сир кисломолочний 5% «Премія»":[["Сир кисломолочний безлактозний 5% «Український»",1],["Сир кисломолочний 9% «Яготинський»",1]],
+ "Сир кисломолочний 9% «Яготинський»":[["Сир кисломолочний безлактозний 5% «Український»",1],["Сир кисломолочний 5% «Премія»",1]],
+ "Сир твердий «Радамер» 45%":[["Сир Гауда без лактози 45% «SOT»",1],[null]],
+ "Яйця С1 «Ситий двір»":[[null]],
+ "Куряче філе":[["Індиче філе",1],["Фарш курячий з філе",1],["Минтай тушка заморожений",1.25],["Хек тушка заморожений",1.2]],
+ "Індиче філе":[["Куряче філе",1]],
+ "Фарш курячий з філе":[["Фарш свино-яловичий",1],["Індиче філе",1]],
+ "Фарш свино-яловичий":[["Фарш курячий з філе",1]],
+ "Куряче стегно (з кісткою)":[["Куряча гомілка",1.07],["Куряче філе",.75]],
+ "Куряча гомілка":[["Куряче стегно (з кісткою)",.93],["Куряче філе",.7]],
+ "Печінка яловича":[["Куряче філе",1]],
+ "Свинина (гуляш)":[["Куряче стегно (з кісткою)",1.33],["Куряче філе",1]],
+ "Тунець у розсолі «Повна Чаша»":[["Куряче філе",1],["Скумбрія натуральна з олією, консерва «Своя Лінія»",1.3]],
+ "Скумбрія натуральна з олією, консерва «Своя Лінія»":[["Тунець у розсолі «Повна Чаша»",.77],["Куряче філе",.9]],
+ "Хек тушка заморожений":[["Минтай тушка заморожений",1],["Куряче філе",.8]],
+ "Минтай тушка заморожений":[["Хек тушка заморожений",1],["Куряче філе",.8]],
+ "Скумбрія атлантична заморожена":[["Хек тушка заморожений",1.2],["Куряче стегно (з кісткою)",1]],
+ "Фарш з хека «Veladis»":[["Фарш курячий з філе",1]],
+ "Оселедець філе-шматочки в олії «Своя лінія»":[["Скумбрія натуральна з олією, консерва «Своя Лінія»",1],["Тунець у розсолі «Повна Чаша»",1.2]],
+ "Гречка «Ситий двір»":[["Рис круглий «Ситий двір»",1],["Булгур «Attuale»",1],["Макарони пера «Повна Чаша»",1]],
+ "Рис круглий «Ситий двір»":[["Гречка «Ситий двір»",1],["Булгур «Attuale»",1]],
+ "Макарони пера «Повна Чаша»":[["Рис круглий «Ситий двір»",1],["Гречка «Ситий двір»",1]],
+ "Кус-кус птітім «Trapeza»":[["Рис круглий «Ситий двір»",1],["Булгур «Attuale»",1],["Гречка «Ситий двір»",1]],
+ "Булгур «Attuale»":[["Гречка «Ситий двір»",1],["Рис круглий «Ситий двір»",1]],
+ "Вівсяні пластівці «Премія»":[["Рис круглий «Ситий двір»",1],["Гречка «Ситий двір»",1]],
+ "Картопля біла":[["Рис круглий «Ситий двір»","k"],["Гречка «Ситий двір»","k"]],
+ "Квасоля відварена «Верес»":[["Рис круглий «Ситий двір»","k"],[null]],
+ "Морква":[["Кабачок",1],["Перець солодкий червоний",1],[null]],
+ "Цибуля ріпчаста":[[null]],
+ "Огірок":[["Помідор",1],[null]],
+ "Помідор":[["Огірок",1],["Перець солодкий червоний",1],[null]],
+ "Перець солодкий червоний":[["Кабачок",1],["Броколі",1],["Морква",1]],
+ "Кабачок":[["Перець солодкий червоний",1],["Броколі",1],["Капуста білоголова",1]],
+ "Капуста білоголова":[["Кабачок",1]],
+ "Броколі":[["Кабачок",1],["Перець солодкий червоний",1]],
+ "Банан":[["Яблуко Гала",1]],
+ "Яблуко Гала":[["Банан",1]],
+ "Часник":[[null]],
+ "Арахісова паста":[[null]],
+ "Мед":[[null]],
+ "Томатна паста «Верес» 25%":[["Помідор",4],[null]]};
+const short=n=>n.replace(/\s*«[^»]*»/g,"").replace(/\s*\([^)]*\)/g,"");
+const subLabel=o=>o[0]?short(o[0]):(o[2]?o[2].split(" (")[0]:"прибрати, де можна");
+const LACF={"Молоко 2,5% «Селянське»":"Молоко безлактозне 2,5% «Галичина»","Сир кисломолочний 5% «Премія»":"Сир кисломолочний безлактозний 5% «Український»","Сир кисломолочний 9% «Яготинський»":"Сир кисломолочний безлактозний 5% «Український»","Сир твердий «Радамер» 45%":"Сир Гауда без лактози 45% «SOT»"};
+const MINOR=.35; // "прибрати" дозволено, лише якщо продукт дає < 35% калорій страви
+
+/* ---- dish names follow ingredient swaps ---- */
+const FORMS={
+ "Тунець у розсолі «Повна Чаша»":{nom:["Тунець"],ins:["тунцем"]},
+ "Куряче філе":{nom:["Куряче філе"],ins:["курячим філе","куркою"],gen:["курки"]},
+ "Індиче філе":{nom:["Індичка","Індиче філе"],ins:["індичкою"],gen:["індички"]},
+ "Фарш курячий з філе":{nom:["Курячий фарш"],ins:["курячим фаршем"],gen:["курячого фаршу"]},
+ "Фарш свино-яловичий":{nom:["Фарш"],ins:["фаршем"]},
+ "Скумбрія натуральна з олією, консерва «Своя Лінія»":{nom:["Скумбрія консервована"],ins:["скумбрією консервованою","скумбрією"]},
+ "Скумбрія атлантична заморожена":{nom:["Скумбрія"],ins:["скумбрією"]},
+ "Хек тушка заморожений":{nom:["Хек"],ins:["хеком"],gen:["хека"]},
+ "Минтай тушка заморожений":{nom:["Минтай"],ins:["минтаєм"],gen:["минтаю"]},
+ "Фарш з хека «Veladis»":{gen:["хека"]},
+ "Оселедець філе-шматочки в олії «Своя лінія»":{nom:["Оселедець"],ins:["оселедцем"]},
+ "Печінка яловича":{nom:["Печінка"],ins:["печінкою"]},
+ "Свинина (гуляш)":{gen:["свинини"],ins:["свининою"]},
+ "Куряче стегно (з кісткою)":{nom:["Курячі стегна"],ins:["курячими стегнами"]},
+ "Куряча гомілка":{nom:["Гомілки"],ins:["гомілками"]},
+ "Гречка «Ситий двір»":{nom:["Гречка"],ins:["гречкою"]},
+ "Рис круглий «Ситий двір»":{nom:["Рис"],ins:["рисом"]},
+ "Булгур «Attuale»":{nom:["Булгур"],ins:["булгуром"]},
+ "Макарони пера «Повна Чаша»":{nom:["Макарони"],ins:["макаронами"]},
+ "Кус-кус птітім «Trapeza»":{nom:["Кус-кус"],ins:["кус-кусом"]},
+ "Картопля біла":{nom:["Картопля"],ins:["картоплею"]},
+ "Вівсяні пластівці «Премія»":{nom:["Вівсянка"],ins:["вівсянкою"]},
+ "Квасоля відварена «Верес»":{nom:["Квасоля"],ins:["квасолею"]},
+ "Молоко 2,5% «Селянське»":{loc:["на молоці"]},
+ "Молоко безлактозне 2,5% «Галичина»":{loc:["на безлактозному молоці"]},
+ "Кефір 2,5%":{loc:["на кефірі"]},
+ "WATER":{loc:["на воді"]},
+ "Сир кисломолочний 5% «Премія»":{nom:["Сир кисломолочний","Сир 5%"],ins:["сиром"]},
+ "Сир кисломолочний 9% «Яготинський»":{nom:["Сир 9%"],ins:["сиром"]},
+ "Сир кисломолочний безлактозний 5% «Український»":{nom:["Безлактозний сир"],ins:["безлактозним сиром"]},
+ "Сир твердий «Радамер» 45%":{ins:["сиром"]},
+ "Сир Гауда без лактози 45% «SOT»":{ins:["безлактозною гаудою"]},
+ "Банан":{nom:["Банан"],ins:["бананом"]},
+ "Яблуко Гала":{nom:["Яблуко"],ins:["яблуком"]},
+ "Огірок":{ins:["огірком"]},
+ "Помідор":{ins:["помідорами","помідором"]},
+ "Броколі":{ins:["броколі"]},
+ "Кабачок":{ins:["кабачком"]},
+ "Перець солодкий червоний":{ins:["перцем"]},
+ "Морква":{ins:["морквою"]},
+ "Капуста білоголова":{nom:["Капуста"],ins:["капустою"]},
+ "Цибуля ріпчаста":{ins:["цибулею"]}};
+function relabel(name,rp){if(!rp||!rp.length)return name;let n=name;
+  for(const [from,to] of rp){const F=FORMS[from];if(!F)continue;
+    for(const cs of ["loc","ins","gen","nom"])for(const v of F[cs]||[]){
+      const i=cs==="nom"?(n.startsWith(v)?0:-1):n.indexOf(" "+v)>=0?n.indexOf(" "+v)+1:-1;if(i<0)continue;
+      if(to===null){if(cs==="nom")continue;const m0=n;
+        for(const [a,b] of [[" з "+v+" і "," з "],[" зі "+v+" і "," з "],[" і "+v,""],[" та "+v,""],[" з "+v,""],[" зі "+v,""],[" "+v,""]])if(n.includes(a)){n=n.replace(a,b);break}
+        if(n!==m0)break;continue}
+      const T=FORMS[to];const w=T&&(T[cs]||[])[0];if(!w)continue;
+      if(n.toLowerCase().includes(w.toLowerCase())){for(const [x,y] of [[" і "+v,""],[" з "+v+" і "," з "],[" "+v+" і ",""]])if(n.includes(x)){n=n.replace(x,y);break}break}
+      n=n.slice(0,i)+w+n.slice(i+v.length);break}}
+  return n.replace(/ зі (?=[^сзшщжСЗШЩЖ])/g," з ").replace(/\s{2,}/g," ").trim()}
+const dn=n=>(DISH[n]&&DISH[n].label)||n;
+/* ---- nutrition per 1 portion (with the user's ingredient substitutes) ---- */
+function nutr(items){
+  let kc=0,p=0,f=0,c=0,cost=0,miss=false;const tags=new Set();
+  for(const [pn,g] of items){const pr=PROD[pn];const e=g*pr.ed/100;
+    kc+=e*pr.kc;p+=e*pr.p;f+=e*pr.f;c+=e*pr.c;
+    if(pr.kg)cost+=g*pr.kg/1000;else miss=true;
+    if(pr.gl==="так")tags.add("Г");else if(pr.gl==="сліди")tags.add("Г*");
+    if(pr.lac==="так")tags.add("Л");if(pr.bob==="так")tags.add("Б");}
+  if(tags.has("Г"))tags.delete("Г*");
+  return {kc,p,f,c,cost,miss,tags:[...tags]};
+}
+const ORIG=Object.keys(DATA.dishes);let BASE={};
+function rebuildBase(){for(const n of Object.keys(DATA.dishes))if(!ORIG.includes(n))delete DATA.dishes[n];
+  for(const [n,d] of Object.entries(S.custom||{}))if(!DATA.dishes[n]||d.mine)DATA.dishes[n]=d;
+  BASE={};for(const [name,d] of Object.entries(DATA.dishes))BASE[name]={type:d.t,ma:!!d.ma,go:!!d.go,mine:!!d.mine,tm:d.tm||0,...nutr(d.i)}}
+const usedProducts=()=>[...new Set(Object.values(DATA.dishes).flatMap(d=>d.i.map(x=>x[0])))];
+let DISH={};
+function effItems(name){
+  const d=DATA.dishes[name],ex=S.prefs.excl,sub=S.prefs.sub||{},tot=BASE[name].kc;
+  const items=[],notes=[],left=[],rp=[];
+  for(const [pn,g] of d.i){
+    if(!ex[pn]){const lf=S.prefs.noLac&&LACF[pn];
+      if(lf&&!ex[lf]){items.push([lf,g,pn]);rp.push([pn,lf]);notes.push(short(lf).toLowerCase()+" замість звичайного")}else items.push([pn,g,null]);continue}
+    const opt=(SUBS[pn]||[]).find(o=>subLabel(o)===sub[pn]);
+    if(!opt){left.push(pn);items.push([pn,g,null]);continue}
+    const pr=PROD[pn],kcI=g*pr.ed/100*pr.kc;
+    if(!opt[0]){
+      if(opt[2]){items.push([null,g,opt[2]]);rp.push([pn,"WATER"]);notes.push(opt[2])}
+      else if(kcI/tot<MINOR){rp.push([pn,null]);notes.push("без: "+short(pn).toLowerCase())}
+      else{left.push(pn);items.push([pn,g,null])}
+      continue}
+    if(ex[opt[0]]){left.push(pn);items.push([pn,g,null]);continue}
+    const to=PROD[opt[0]],gr=opt[1]==="k"?kcI/(to.kc*to.ed/100):g*opt[1];
+    items.push([opt[0],Math.round(gr/5)*5,pn]);rp.push([pn,opt[0]]);notes.push(short(opt[0]).toLowerCase()+" замість: "+short(pn).toLowerCase())}
+  return {items,notes,left,rp};
+}
+function rebuild(){DISH={};for(const name of Object.keys(DATA.dishes)){const e=effItems(name);
+  const it=e.items.filter(x=>x[0]);DISH[name]={...BASE[name],...nutr(it),items:e.items,notes:e.notes,left:e.left,label:relabel(name,e.rp),fish:it.some(x=>PROD[x[0]].fish)}}}
+
+/* ---- state & storage (Telegram CloudStorage → localStorage) ---- */
+let S={profile:null,swaps:{},checked:{},tab:"menu",day:(new Date().getDay()+6)%7,tpl:"",meals:4,fav:{Сніданок:[],Основна:[],Перекус:[]},prefs:{excl:{},sub:{},dis:{},noGl:false,noLac:false,noBob:false},seenIntro:false,introStep:0,firstPrefs:false,custom:{},eaten:{},weights:[],home:{},chkWk:"",prepMode:2,prepSess:0,catF:{ty:"",go:false,fish:false,lac:false,gl:false,ma:false,q:""},bld:null};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function monday(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+const weekKey=()=>iso(monday());
+const dayKey=di=>{const d=monday();d.setDate(d.getDate()+di);return iso(d)};
+const todayIdx=()=>(new Date().getDay()+6)%7;
+const TG=()=>window.Telegram&&window.Telegram.WebApp;
+const cloud=()=>{const t=TG();return t&&t.CloudStorage&&t.isVersionAtLeast&&t.isVersionAtLeast("6.9")?t.CloudStorage:null};
+const store={
+  get(k){return new Promise(res=>{const cs=cloud();
+    if(cs){try{cs.getItem(k,(e,v)=>res(e?null:v||null))}catch(e){res(null)}return}
+    try{res(localStorage.getItem(k))}catch(e){res(null)}})},
+  set(k,v){const cs=cloud();if(cs){try{cs.setItem(k,v,()=>{})}catch(e){}return}
+    try{localStorage.setItem(k,v)}catch(e){}}
+};
+function save(){store.set("state",JSON.stringify({profile:S.profile,swaps:S.swaps,checked:S.checked,chkWk:S.chkWk,home:S.home,shuffle:S.shuffle,tpl:S.tpl,meals:S.meals,fav:S.fav,prefs:S.prefs,seenIntro:S.seenIntro,prepMode:S.prepMode}));
+  const keep=iso(new Date(Date.now()-14*864e5));for(const k of Object.keys(S.eaten))if(k<keep)delete S.eaten[k];
+  store.set("log",JSON.stringify({w:S.weights.slice(-80),e:S.eaten}));store.set("custom",JSON.stringify(S.custom))}
+function migrate(p){if(!p)return null;if(p.life==null){const a=p.act??2;
+  Object.assign(p,{life:a===3?1:0,strN:[0,2,4,6][a]||0,strMin:60,cardio:0,cN:0,cMin:0,cur:0,trend:"Стоїть",trendKg:0,want:0})}
+  return Object.assign({},SAMPLE,p)}
+
+/* ---- calculator ---- */
+function calc(pf){
+  const P=pf||SAMPLE;
+  const bmr=Math.round(10*P.w+6.25*P.h-5*P.age+(P.sex==="Чоловік"?5:-161));
+  const strW=(STR_MET-1)*P.w*P.strN*P.strMin/60;
+  const met=CARDIO[P.cardio]?CARDIO[P.cardio][1]:0;
+  const carW=met?(met-1)*P.w*P.cN*P.cMin/60:0;
+  const ex=Math.round((strW+carW)/7);
+  const fMaint=Math.round(bmr*LIFE[P.life][1]+ex);
+  let maint=fMaint,src="за формулою";
+  const warns=[];
+  if(P.cur>0){const d=P.trend==="Росте"?P.trendKg:P.trend==="Падає"?-P.trendKg:0;
+    maint=Math.round(P.cur-d*1100);src="з твого фактичного харчування";
+    const dev=maint/fMaint;
+    if(dev<.75||dev>1.25)warns.push(`Твоя фактична підтримка сильно відрізняється від розрахунку за формулою (${fmt(fMaint)} ккал). Перевір, чи точно рахуєш усе з'їдене, включно з олією й перекусами.`)}
+  const adj=P.goal==="Набір маси"?1.12:P.goal==="Рельєф"?.85:1;
+  const rec=Math.round(Math.max(maint*adj,bmr)/50)*50;
+  const own=P.want>0;const kcal=own?Math.round(P.want):rec;
+  const diff=kcal/maint-1;
+  if(own){
+    if(kcal<bmr)warns.push(`${fmt(kcal)} ккал — нижче базового обміну (${fmt(bmr)}). Так худнути не варто: йтимуть м'язи й сили. Рекомендовано: ${fmt(rec)} ккал.`);
+    else if(diff<-.25)warns.push(`Дефіцит ${Math.round(-diff*100)}% — занадто різко, важко втримати і шкода м'язам. Рекомендовано: ${fmt(rec)} ккал.`);
+    if(diff>.2)warns.push(`Профіцит ${Math.round(diff*100)}% — набиратимеш переважно жир. Рекомендовано: ${fmt(rec)} ккал.`);
+    if(P.goal==="Рельєф"&&diff>0)warns.push("Ціль — рельєф, але ця калорійність вища за підтримку, тож вага не йтиме вниз.");
+    if(P.goal==="Набір маси"&&diff<0)warns.push("Ціль — маса, але ця калорійність нижча за підтримку, тож набору не буде.");
+  }
+  const prot=Math.round(Math.min(P.w*(P.goal==="Рельєф"?2:P.goal==="Набір маси"?1.8:1.6),220));
+  const fat=Math.round(Math.max(.8*P.w,kcal*.25/9));
+  const carb=Math.max(Math.round((kcal-prot*4-fat*9)/4),0);
+  const bmi=Math.round(P.w/((P.h/100)**2)*10)/10;
+  if(P.age<18||P.w<40||P.h<140)warns.unshift("Розрахунок призначений для дорослих 18+ зі звичайними параметрами.");
+  else if(bmi<17)warns.unshift("ІМТ дуже низький. Перед зміною харчування порадься з лікарем.");
+  else if(P.goal==="Рельєф"&&bmi<20)warns.unshift("При такому ІМТ сушка не потрібна. Краще обрати «Підтримку» або «Набір маси».");
+  else if(bmi>=30)warns.unshift("При ІМТ 30+ план краще узгодити з лікарем.");
+  const rate=(kcal-maint)*7/7700;
+  const pace=Math.abs(rate)<.1?"вага стабільна":(rate>0?"+":"−")+fmt(Math.abs(rate),1)+" кг на тиждень";
+  return {bmr,ex,fMaint,maint,src,rec,kcal,own,diff,prot,fat,carb,bmi,warns,pace};
+}
+function tplName(){const P=S.profile||SAMPLE;if(S.tpl)return S.tpl;return (P.goal==="Рельєф"?"Рельєф":"Маса")+" · "+P.budget}
+const planKey=()=>S.tpl?S.tpl:"auto:"+weekKey()+":"+shuffleN();
+
+/* ---- preferences: why a dish doesn't fit ---- */
+function conflict(name){const P=S.prefs;if(P.dis[name])return "не подобається";
+  const L=DISH[name].left;if(L.length)return "містить: "+L.map(short).join(", ").toLowerCase();
+  const t=DISH[name].tags;
+  if(P.noGl&&(t.includes("Г")||t.includes("Г*")))return t.includes("Г")?"є глютен":"можливі сліди глютену";
+  if(P.noLac&&t.includes("Л"))return "є лактоза";
+  if(P.noBob&&t.includes("Б"))return "є бобові";
+  return ""}
+
+/* ---- access: free = calculator + Monday; subscription (Telegram Stars) = everything ---- */
+const API="";
+let ACC={mode:API?"free":"open",until:0,price:150,noTG:false,busy:false};
+const full=()=>ACC.mode!=="free";
+const lockI='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+async function api(path){const t=TG();const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:t.initData})});if(!r.ok)throw new Error("api "+r.status);return r.json()}
+async function loadAccess(){
+  if(!API){ACC.mode="open";return}
+  const t=TG();if(!t||!t.initData){ACC.mode="free";ACC.noTG=true;return}
+  try{const c=JSON.parse(await store.get("acc")||"null");if(c&&c.until>Date.now()){ACC.mode="paid";ACC.until=c.until}}catch(e){}
+  try{const j=await api("/api/status");ACC.price=j.price||ACC.price;ACC.until=j.until||0;ACC.mode=j.paid?"paid":"free";
+    store.set("acc",JSON.stringify({until:j.paid?j.until:0}))}catch(e){}
+}
+async function buy(){
+  const t=TG();if(!t||!t.initData||!t.openInvoice){openPay();return}
+  if(ACC.busy)return;ACC.busy=true;openPay();
+  try{const {link}=await api("/api/invoice");
+    t.openInvoice(link,async st=>{
+      if(st==="paid"){for(let i=0;i<8&&ACC.mode!=="paid";i++){await new Promise(r=>setTimeout(r,1500));await loadAccess()}
+        ACC.busy=false;closeSheet();render();if(ACC.mode==="paid")try{t.HapticFeedback.notificationOccurred("success")}catch(e){}}
+      else{ACC.busy=false;openPay()}});
+  }catch(e){ACC.busy=false;openPay("Не вдалося створити рахунок. Перевір інтернет і спробуй ще раз.")}
+}
+function openPay(err){
+  const t=TG(),can=t&&t.initData&&!ACC.noTG;
+  $("#layer").innerHTML=`<div class="scrim" data-close="1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Повний доступ"><div class="in">
+    <div class="grab"></div><h3>Повний доступ</h3>
+    <p class="note">Безкоштовно — калькулятор калорій і меню на понеділок. Підписка відкриває все інше:</p>
+    <ul class="tips paylist"><li>Меню на всі 7 днів під твої калорії</li><li>Список покупок на тиждень з цінами</li><li>План заготовки на неділю</li><li>Заміни страв, свій порядок і улюблені страви</li><li>3, 4 чи 5 прийомів їжі на день</li></ul>
+    <div class="card price"><b class="num">${ACC.price} ⭐</b><span>на місяць · продовжується автоматично, скасувати можна будь-коли в налаштуваннях Telegram</span></div>
+    ${err?`<div class="warn">${esc(err)}</div>`:""}
+    ${can?`<button class="btn" data-buy="1" ${ACC.busy?"disabled":""}>${ACC.busy?"Відкриваю оплату…":"Оформити підписку"}</button>`:`<div class="info">Оформити підписку можна, відкривши додаток через Telegram-бота.</div>`}
+    <button class="btn ghost" data-close="1">Не зараз</button></div></div>`;
+  tgBack(true);
+}
+function lockedView(h1,what){return `<header class="top"><div class="brand"><h1>${h1}</h1><small>у підписці</small></div></header>
+  <div class="card lockc"><div class="lk">${lockI}</div><b>${what}</b><p class="note">Безкоштовно відкриті калькулятор і меню на понеділок. Повний тиждень, покупки й заготовка — за підпискою.</p><button class="btn" data-pay="1">Відкрити за ${ACC.price} ⭐ на місяць</button></div>`}
+
+/* ---- plan: meal slots, favourites, template fallback ---- */
+const SLOTS={3:[["Сніданок","Сніданок",.30],["Обід","Основна",.37],["Вечеря","Основна",.33]],
+ 4:[["Сніданок","Сніданок",.25],["Обід","Основна",.30],["Перекус","Перекус",.17],["Вечеря","Основна",.28]],
+ 5:[["Сніданок","Сніданок",.22],["Перекус","Перекус",.12],["Обід","Основна",.27],["Перекус","Перекус",.12],["Вечеря","Основна",.27]]};
+const FAVT=[["Сніданок","На сніданок"],["Основна","На обід і вечерю"],["Перекус","На перекус"]];
+const TYPEN={Сніданок:"Сніданки",Основна:"Основні страви",Перекус:"Перекуси"};
+const hasFav=()=>Object.values(S.fav).some(x=>x.length);
+const planName=()=>hasFav()?"Свій тиждень":S.tpl?S.tpl:"Різноманітне меню";
+function migSwaps(o){const r={};for(const [k,v] of Object.entries(o)){const p=k.split("|");r[p.length===3?[p[0],4,p[1],p[2]].join("|"):k]=v}return r}
+let PLAN=[];
+/* ---- automatic varied week ---- */
+const PGRP={"Куряче філе":"курка","Куряче стегно (з кісткою)":"курка","Куряча гомілка":"курка","Фарш курячий з філе":"курка","Індиче філе":"індичка",
+ "Фарш свино-яловичий":"свинина","Свинина (гуляш)":"свинина","Печінка яловича":"печінка",
+ "Хек тушка заморожений":"риба","Минтай тушка заморожений":"риба","Скумбрія атлантична заморожена":"риба","Фарш з хека «Veladis»":"риба","Хек / минтай заморожений":"риба",
+ "Тунець у розсолі «Повна Чаша»":"консерва","Скумбрія натуральна з олією, консерва «Своя Лінія»":"консерва","Оселедець філе-шматочки в олії «Своя лінія»":"консерва",
+ "Яйця С1 «Ситий двір»":"яйця","Квасоля відварена «Верес»":"бобові"};
+function pgroup(n){const D=DISH[n];let best="",bp=0;for(const [pn,g] of D.items){if(!pn)continue;const P=PROD[pn],pv=g*P.ed/100*P.p;if(pv>bp){bp=pv;best=pn}}
+  return PGRP[best]||(/Сир|Йогурт|Молоко|Протеїн|Кефір/.test(best)?"молочне":"інше")}
+const CAP={риба:3,консерва:2,печінка:1,свинина:2};
+const CARBG={"Гречка «Ситий двір»":"гречка","Рис круглий «Ситий двір»":"рис","Макарони пера «Повна Чаша»":"макарони","Картопля біла":"картопля","Булгур «Attuale»":"булгур","Кус-кус птітім «Trapeza»":"кус-кус","Вівсяні пластівці «Премія»":"вівсянка"};
+function cgroup(n){let best="",bk=0;for(const [pn,g] of DISH[n].items){if(!pn||!CARBG[pn])continue;const P=PROD[pn],k=g*P.ed/100*P.kc;if(k>bk){bk=k;best=CARBG[pn]}}return best}
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
+const shuffleN=()=>S.shuffle&&S.shuffle.wk===weekKey()?S.shuffle.n:0;
+function genPlan(){
+  const P=S.profile||SAMPLE,sl=SLOTS[S.meals]||SLOTS[4],R=rng(weekKey()+"|"+shuffleN()+"|"+S.meals+"|"+P.goal+"|"+P.budget);
+  const eco=P.budget==="Економ",cut=P.goal==="Рельєф",kc=calc(S.profile).kcal;
+  const week={},gw={},cnt={},last={};
+  return DAYS.map((d,di)=>{const day=new Set(),gd={},cd={};
+    return sl.map(([lbl,ty,sh],si)=>{
+      const fav=(S.fav[ty]||[]).filter(x=>DISH[x]&&!conflict(x));let dish;
+      if(fav.length){const c=cnt[ty]||0;cnt[ty]=c+1;dish=fav[c%fav.length]}
+      else{let C=Object.keys(DISH).filter(n=>DISH[n].type===ty&&!conflict(n)&&!DISH[n].mine&&!day.has(n));
+        if(!C.length)C=Object.keys(DISH).filter(n=>!conflict(n)&&!DISH[n].mine&&!day.has(n)&&DISH[n].type!=="Основна");
+        let bestS=1e9;for(const n of C){const D=DISH[n],g=pgroup(n),por=kc*sh/D.kc;
+          let sc=R()*3;
+          sc+=(week[n]||0)*(ty==="Основна"?7:4);if((week[n]||0)>=(ty==="Основна"?2:3))sc+=40;
+          if(last[si]===n)sc+=6;
+          if(gd[g]&&ty==="Основна")sc+=8;const cg=cgroup(n);if(cg&&cd[cg])sc+=6;if(g==="риба"||g==="консерва"){if(gd.риба||gd.консерва)sc+=12}
+          if(CAP[g]!==undefined&&(gw[g]||0)>=CAP[g])sc+=25;
+          if((g==="риба"||g==="консерва")&&((gw.риба||0)+(gw.консерва||0))>=3)sc+=25;
+          sc+=(gw[g]||0)*1.2;
+          const cost=D.cost*por;sc+=eco?cost/12:cost/30;
+          const pd=D.p*4/D.kc;sc-=pd*(cut?14:6);
+          if(por<.55||por>2.4)sc+=6;
+          if(sc<bestS){bestS=sc;dish=n}}
+        if(!dish)dish=Object.keys(DISH).find(x=>DISH[x].type===ty)}
+      const g=pgroup(dish),cg2=cgroup(dish);if(cg2)cd[cg2]=1;day.add(dish);gd[g]=(gd[g]||0)+1;gw[g]=(gw[g]||0)+1;week[dish]=(week[dish]||0)+1;last[si]=dish;
+      return {lbl,ty,sh,dish,auto:false,from:""}})});
+}
+function buildPlan(){if(!S.tpl){PLAN=genPlan();return}
+
+  const t=tplName(),W=DATA.weeks[t],sl=SLOTS[S.meals]||SLOTS[4];
+  const tl={};for(const d of DAYS)for(const [,dish] of W[d]||[]){const ty=DISH[dish].type;(tl[ty]=tl[ty]||[]);if(!tl[ty].includes(dish))tl[ty].push(dish)}
+  const cnt={},week={};
+  PLAN=DAYS.map((d,di)=>{const occ={},tday=(W[d]||[]).map(x=>x[1]),day=new Set();
+    return sl.map(([lbl,ty,sh])=>{const j=occ[ty]||0;occ[ty]=j+1;
+      const fav=(S.fav[ty]||[]).filter(x=>DISH[x]&&!conflict(x));let dish,auto=false,from="";
+      if(fav.length){const c=cnt[ty]||0;cnt[ty]=c+1;dish=fav[c%fav.length]}
+      else{const ofT=tday.filter(x=>DISH[x].type===ty),L=tl[ty]||[];
+        dish=ofT[j]||(L.length?L[(di+3*j)%L.length]:Object.keys(DISH).find(x=>DISH[x].type===ty));
+        if(conflict(dish)){const k0=DISH[dish].kc;
+          let c=Object.keys(DISH).filter(n=>DISH[n].type===ty&&!conflict(n)&&!day.has(n)&&!DISH[n].mine);
+          if(!c.length)c=Object.keys(DISH).filter(n=>!conflict(n)&&!day.has(n)&&!DISH[n].mine&&(ty==="Перекус"?DISH[n].type!=="Основна":true));
+          c=c
+            .sort((a,b)=>(week[a]||0)-(week[b]||0)||Math.abs(DISH[a].kc-k0)-Math.abs(DISH[b].kc-k0)||(a<b?-1:1));
+          if(c.length){from=dish;dish=c[0];auto=true}}}
+      day.add(dish);week[dish]=(week[dish]||0)+1;
+      return {lbl,ty,sh,dish,auto,from}})});
+}
+function dayMeals(di){
+  const kc=calc(S.profile).kcal,day=DAYS[di],t=planKey(),n=S.meals;
+  return (PLAN[di]||[]).map((x,s)=>{
+    const key=t+"|"+n+"|"+day+"|"+s;const sw=S.swaps[key];
+    const name=sw&&DISH[sw]&&!conflict(sw)?sw:x.dish,D=DISH[name],slotKc=kc*x.sh;
+    const portion=r1(Math.min(Math.max(slotKc/D.kc,.5),2.5));
+    return {key,s,di,lbl:x.lbl,slotType:x.ty,slotKc,name,orig:x.dish,auto:x.auto&&name===x.dish,from:x.from,go:D.go,fish:D.fish,swapped:name!==x.dish,portion,kc:D.kc*portion,p:D.p*portion,cost:D.cost*portion,miss:D.miss,tags:D.tags,type:D.type,ma:D.ma,notes:D.notes,bad:conflict(name)};
+  });
+}
+function dayTot(di){const m=dayMeals(di);return {kc:m.reduce((a,x)=>a+x.kc,0),p:m.reduce((a,x)=>a+x.p,0),cost:m.reduce((a,x)=>a+x.cost,0),miss:m.some(x=>x.miss),bad:m.filter(x=>x.bad).length}}
+function badAll(){const r=[];for(let i=0;i<(full()?7:1);i++)for(const m of dayMeals(i))if(m.bad)r.push(m);return r}
+function need(days){const g={};for(const di of days)for(const m of dayMeals(di))for(const [pn,gr] of DISH[m.name].items)if(pn)g[pn]=(g[pn]||0)+gr*m.portion;return g}
+
+/* ---- views ---- */
+const ICON={
+ menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+ shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
+ prep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="16" height="10" rx="2"/><path d="M8 9V6M12 9V5M16 9V6M4 13h16"/></svg>',
+ prog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/><path d="M15 7h3v3"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+ me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h3M18 12h3M6 8v8M18 8v8M9 10v4M15 10v4M9 12h6"/></svg>'};
+const TABS=[["menu","Меню"],["shop","Покупки"],["prep","Заготовка"],["prog","Прогрес"],["me","Профіль"]];
+function renderTabs(){const cur=S.tab==="cat"?"menu":S.tab;$("#tabs").innerHTML=TABS.map(([id,l])=>`<button class="tab" role="tab" aria-selected="${cur===id}" data-tab="${id}" aria-label="${l}">${ICON[id]}<span class="tl">${l}</span></button>`).join("")}
+function pctCls(v,lowOnly){return v<0.9?"lo":(!lowOnly&&v>1.1)?"hi":""}
+const isEaten=(di,s)=>!!(S.eaten[dayKey(di)]||{})[s];
+
+function viewMenu(){
+  const c=calc(S.profile),di=S.day,ms=dayMeals(di),T=dayTot(di),bad=badAll();
+  const dots=DAYS.map((d,i)=>{const t=dayTot(i),r=t.kc/c.kcal;return !full()&&i>0?`<button class="day lockd" data-pay="1" aria-label="${d}: у підписці">${d}<i class="lk">${lockI}</i></button>`:`<button class="day${i===todayIdx()?" today":""}" aria-pressed="${i===di}" data-day="${i}">${d}<i class="${t.bad?"bad":r>=.9&&r<=1.1?"ok":"lo"}"></i></button>`}).join("");
+  const kr=T.kc/c.kcal,pr=T.p/c.prot;
+  const eat=ms.filter(m=>isEaten(di,m.s)),ek=eat.reduce((a,m)=>a+m.kc,0),ep=eat.reduce((a,m)=>a+m.p,0);
+  let week=0;for(let i=0;i<7;i++)week+=dayTot(i).cost;
+  const top=bad.length?`<div class="banner w"><span>${bad.length} ${bad.length===1?"страва не підходить":"страв(и) не підходять"} під твої вподобання. Обери їм заміну.</span><button data-fix="1">Показати</button></div>`
+    :!full()?`<div class="banner"><span>Безкоштовно відкритий понеділок. Усі 7 днів, покупки й заготовка — у підписці.</span><button data-pay="1">Відкрити</button></div>`
+    :!S.profile?`<div class="banner"><span>Це приклад для хлопця 65 кг на масі. Введи свої дані, і меню підлаштується.</span><button data-go="me">Ввести</button></div>`:"";
+  return `<header class="top"><div class="brand"><h1>Їж, щоб рости</h1><small>${esc(planName())}<span class="k"><br>${S.meals} ${S.meals===5?"прийомів":"прийоми"} їжі</span></small></div><div class="days">${dots}</div></header>
+  ${top}
+  <section class="sum" aria-label="Підсумок дня">
+    <div class="meters">
+      <div class="meter"><div class="lbl"><span>Калорії</span><span class="num">${Math.round(kr*100)}%</span></div><div class="val num">${fmt(T.kc)} <span>/ ${fmt(c.kcal)}</span></div><div class="bar"><b class="${pctCls(kr)}" style="width:${Math.min(kr,1)*100}%"></b></div></div>
+      <div class="meter"><div class="lbl"><span>Білок</span><span class="num">${Math.round(pr*100)}%</span></div><div class="val num">${fmt(T.p)} г <span>/ ${fmt(c.prot)}</span></div><div class="bar"><b class="${pctCls(pr,true)}" style="width:${Math.min(pr,1)*100}%"></b></div></div>
+    </div>
+    <div class="eaten"><span>З'їдено${di===todayIdx()?" сьогодні":""}</span><strong class="num">${fmt(ek)} ккал · ${fmt(ep)} г білка</strong><div class="bar thin"><b style="width:${Math.min(ek/c.kcal,1)*100}%"></b></div></div>
+    <div class="cost"><span>Вартість дня${T.miss?" (без продуктів без ціни)":""}</span><strong class="num">${fmt(T.cost)} грн</strong></div>
+  </section>
+  <div class="list">${ms.map((m,i)=>{const e=isEaten(di,m.s);return `<div class="mrow${e?" ate":""}"><button class="eat" data-eat="${m.s}" aria-pressed="${e}" aria-label="${e?"Зняти позначку":"Позначити як з'їдене"}: ${esc(m.name)}">${e?ICON.check:""}</button><button class="meal ${m.bad?"bad":""}" data-meal="${m.s}">
+     <span style="min-width:0"><span class="sl">${esc(m.lbl)}</span><span class="n">${esc(dn(m.name))}</span>${m.notes.length?`<span class="subn">${esc(m.notes.join(" · "))}</span>`:""}<div class="m num">${fmt(m.kc)} ккал · ${fmt(m.p)} г білка · ${fmt(m.cost)} грн</div>
+       <div class="chips">${m.bad?`<span class="chip bad">заміни: ${esc(m.bad)}</span>`:""}${m.auto?'<span class="chip sw">підібрано під тебе</span>':""}${m.swapped?'<span class="chip sw">замінено</span>':""}${m.go?'<span class="chip">на ходу</span>':""}${m.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</div></span>
+     <span class="x num">×${fmt(m.portion,1)}</span></button>
+     ${full()?`<div class="mv"><button data-mv="${m.s}" data-dir="-1" aria-label="Перемістити вище" ${i===0?"disabled":""}>${ICON.up}</button><button data-mv="${m.s}" data-dir="1" aria-label="Перемістити нижче" ${i===ms.length-1?"disabled":""}>${ICON.down}</button></div>`:""}</div>`}).join("")}</div>
+  <div class="sec split">${!S.tpl&&full()?`<button class="btn ghost" data-shuffle="1">Інше меню на тиждень</button>`:""}<button class="btn ghost" data-go="cat">Усі страви</button></div>
+  <div class="foot"><span>Тиждень: <b class="num">${fmt(week)} грн</b>, у середньому <b class="num">${fmt(week/7)} грн</b> на день.</span><span>Кружечок зліва — позначити з'їдене. Торкнись страви — продукти, рецепт і заміни. Стрілки ↑↓ міняють страви місцями. Мітки: Г — глютен, Г* — можливі сліди, Л — лактоза, Б — бобові.</span></div>`;
+}
+
+/* ---- catalog ---- */
+const CATF=[["go","На ходу"],["fish","Риба"],["lac","Без лактози"],["gl","Без глютену"],["ma","Для заготовки"]];
+function catList(){const F=S.catF,q=F.q.trim().toLowerCase();
+  return Object.keys(DISH).filter(n=>{const D=DISH[n];
+    if(F.ty==="mine"?!D.mine:F.ty&&D.type!==F.ty)return false;
+    if(F.go&&!D.go)return false;if(F.fish&&!D.fish)return false;if(F.lac&&D.tags.includes("Л"))return false;
+    if(F.gl&&(D.tags.includes("Г")||D.tags.includes("Г*")))return false;if(F.ma&&!D.ma)return false;
+    if(q&&!n.toLowerCase().includes(q)&&!D.items.some(x=>x[0]&&x[0].toLowerCase().includes(q)))return false;return true})
+   .sort((a,b)=>(!!conflict(a)-!!conflict(b))||a.localeCompare(b,"uk"))}
+function viewCat(){const F=S.catF,L=catList();
+  return `<header class="top"><div class="brand"><button class="back" data-go="menu" aria-label="Назад до меню">${ICON.back}</button><h1>Усі страви</h1><small class="num">${L.length} з ${Object.keys(DISH).length}</small></div></header>
+  <button class="btn" data-build="1">Зібрати свою страву</button>
+  <div class="fld" style="margin-top:12px"><input id="catq" type="search" placeholder="Пошук: страва або продукт" value="${esc(F.q)}" enterkeyhint="search"></div>
+  <div class="tog cat">${[["","Усі"],["Сніданок","Сніданки"],["Основна","Основні"],["Перекус","Перекуси"],["mine","Мої"]].map(([k,l])=>`<button data-cty="${k}" aria-pressed="${F.ty===k}">${l}</button>`).join("")}</div>
+  <div class="tog cat">${CATF.map(([k,l])=>`<button data-cf="${k}" aria-pressed="${!!F[k]}">${l}</button>`).join("")}</div>
+  <div class="rows" style="margin-top:12px" id="catlist">${catRows(L)}</div>`}
+function catRows(L){return L.map(n=>{const D=DISH[n],b=conflict(n);return `<button class="alt cat-i${b?" off":""}" data-dish="${esc(n)}"><span class="a">${esc(dn(n))}<small>${TYPEN[D.type]}${D.tm?` · ${D.tm} хв`:""}${b?` · ${esc(b)}`:""}</small><span class="chips">${D.mine?'<span class="chip sw">моя</span>':""}${D.go?'<span class="chip">на ходу</span>':""}${D.fish?'<span class="chip">риба</span>':""}${D.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</span></span><span class="b num">${fmt(D.kc)} ккал<br>${fmt(D.p)} г білка</span></button>`}).join("")||'<div class="info">Нічого не знайдено. Зніми частину фільтрів.</div>'}
+
+/* ---- shopping ---- */
+function viewShop(){
+  const g=need([0,1,2,3,4,5,6]);let pay=0,eat=0,miss=0;const cats={},home=[];const nb=badAll().length;
+  for(const p of DATA.products){const gr=g[p.n];if(!gr)continue;
+    let q,u,cst=null;
+    if(p.pack==="ваговий"){q=Math.ceil(gr/100)/10;u="кг";cst=q*p.kg}
+    else if(p.pr&&p.w){q=Math.ceil(gr/p.w);u="уп. · "+p.pack;cst=q*p.pr}
+    else{q=Math.round(gr);u="г";miss++}
+    const x={n:p.n,q,u,cst,need:gr};
+    if(S.home[p.n]){home.push(x);continue}
+    if(cst!=null)pay+=cst;if(p.kg)eat+=gr*p.kg/1000;
+    (cats[p.cat]=cats[p.cat]||[]).push(x)}
+  const all=Object.values(cats).flat(),done=all.filter(x=>S.checked[x.n]).length;
+  const row=(x,h)=>`<div class="irow"><button class="item ${!h&&S.checked[x.n]?"done":""}${h?" athome":""}" ${h?`data-home="${esc(x.n)}"`:`data-chk="${esc(x.n)}" aria-pressed="${!!S.checked[x.n]}"`}><span class="box">${!h&&S.checked[x.n]?"✓":h?ICON.home:""}</span><span class="nm">${esc(x.n)}<div class="q num">${h?`треба ~${fmt(Math.round(x.need/10)*10)} г — перевір запас`:`${fmt(x.q,x.u==="кг"?1:0)} ${esc(x.u)}`}</div></span><span class="pr num">${h?"вдома":x.cst!=null?fmt(x.cst)+" ₴":"—"}</span></button>${h?"":`<button class="hm" data-home="${esc(x.n)}" aria-label="Вже є вдома: ${esc(x.n)}" title="Вже є вдома">${ICON.home}</button>`}</div>`;
+  const sortRows=its=>[...its].sort((a,b)=>(!!S.checked[a.n]-!!S.checked[b.n]));
+  return `<header class="top"><div class="brand"><h1>Покупки</h1><small class="num">куплено ${done} з ${all.length}<br>тиждень з ${new Date(monday()).toLocaleDateString("uk-UA",{day:"numeric",month:"short"})}</small></div></header>
+  ${nb?`<div class="banner w"><span>Спершу заміни ${nb} ${nb===1?"страву":"страв(и)"} в меню, інакше тут будуть продукти, які ти не їси.</span><button data-fix="1">До меню</button></div>`:""}
+  <div class="card kv"><div><span>До сплати</span><strong class="num">${fmt(pay)} ₴</strong></div><div><span>З'їдається</span><strong class="num">${fmt(eat)} ₴</strong></div><div><span>У запасі</span><strong class="num">${fmt(pay-eat)} ₴</strong></div></div>
+  <p class="note" style="margin-top:8px">Галочки самі знімаються щопонеділка. Кнопка з будиночком — «вже є вдома»: продукт не рахується в суму, поки ти його не повернеш.${miss?` Без ціни: ${miss} прод.`:""} Спеції не враховано.</p>
+  <div class="sec">${Object.entries(cats).map(([c,its])=>`<div class="grp">${esc(c)}</div><div class="rows">${sortRows(its).map(x=>row(x,false)).join("")}</div>`).join("")}
+  ${home.length?`<div class="grp">Є вдома · не рахується</div><div class="rows">${home.map(x=>row(x,true)).join("")}</div>`:""}</div>
+  <div class="sec" id="reset">${done?`<button class="btn ghost" data-reset="ask">Зняти всі галочки</button>`:""}</div>`;
+}
+
+/* ---- meal prep by sessions ---- */
+function prepSessions(){
+  return S.prepMode===1
+    ?[{name:"Неділя",sub:"на Пн–Сб",days:[0,1,2,3,4,5],frz:[3,4,5]}]
+    :[{name:"Неділя",sub:"на Пн–Ср",days:[0,1,2],frz:[]},{name:"Середа ввечері",sub:"на Чт–Сб",days:[3,4,5],frz:[]}];
+}
+function viewPrep(){
+  const ss=prepSessions(),k=Math.min(S.prepSess,ss.length-1),se=ss[k];
+  const dishes={},g={},fresh={};let tmax=0;
+  for(const di of se.days)for(const m of dayMeals(di)){
+    if(m.ma){const x=dishes[m.name]=dishes[m.name]||{p:0,days:[]};x.p+=m.portion;x.days.push(di);tmax=Math.max(tmax,BASE[m.name].tm||0);
+      for(const [pn,gr] of DISH[m.name].items)if(pn)g[pn]=(g[pn]||0)+gr*m.portion}
+    else (fresh[di]=fresh[di]||[]).push(m)}
+  const sunday=dayMeals(6);
+  const dn=di=>DAYS.at(di);
+  const steps=["Розморозь рибу й м'ясо в холодильнику з вечора напередодні.","Почисть і наріж усі овочі одразу, ввімкни духовку на 200 °C.","Першим у духовку — те, що печеться найдовше (стегна, гомілки, риба з картоплею).","На плиті паралельно: крупи на одній конфорці, тушковане чи сковорідка — на другій.","Розклади по контейнерах, підпиши день і остуди не довше 1–2 годин перед холодильником."];
+  return `<header class="top"><div class="brand"><h1>Заготовка</h1><small>${S.prepMode===1?"1 раз на тиждень":"2 рази на тиждень"}</small></div></header>
+  <div class="fld"><span class="lb">Скільки разів готуєш наперед</span><div class="seg" role="group">${[[2,"2 рази","Нд і Ср"],[1,"1 раз","Нд + морозилка"]].map(([v,l,sm])=>`<button type="button" data-pmode="${v}" aria-pressed="${S.prepMode===v}">${l}<small>${sm}</small></button>`).join("")}</div></div>
+  ${ss.length>1?`<div class="tog sess">${ss.map((x,i)=>`<button data-psess="${i}" aria-pressed="${i===k}">${x.name}<small>${x.sub}</small></button>`).join("")}</div>`:""}
+  <div class="sec"><div class="h2">${se.name} · ${se.sub}</div>
+    <div class="card rows">${Object.entries(dishes).map(([n,x])=>`<button class="row link" data-dish="${esc(n)}"><span>${esc(dn(n))}<br><small class="note">${[...new Set(x.days)].map(dn).join(", ")}${se.frz.length&&x.days.some(d=>se.frz.includes(d))?" · частину в морозилку":""}</small></span><span class="num">${Math.ceil(x.p-0.05)} конт.</span></button>`).join("")||'<div class="row"><span>У ці дні немає страв, які можна готувати наперед. Усе готується свіжим — дивись нижче.</span></div>'}</div>
+    ${Object.keys(dishes).length?`<p class="note">Займе приблизно ${tmax+30}–${tmax+60} хв. Торкнись страви, щоб відкрити рецепт.</p>`:""}</div>
+  ${Object.keys(g).length?`<div class="sec"><div class="h2">Продукти на цю заготовку</div><div class="card rows">${Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([n,gr])=>`<div class="row"><span>${esc(n)}</span><span class="num">${fmt(Math.round(gr/10)*10)} г</span></div>`).join("")}</div><p class="note">Вага — як купується: з кістками та шкіркою.</p></div>`:""}
+  <div class="sec"><div class="h2">Порядок</div><div class="card"><ol class="tips">${steps.map(x=>`<li>${x}</li>`).join("")}</ol></div></div>
+  <div class="sec"><div class="h2">Свіже в ці дні</div><div class="card rows">${se.days.filter(di=>fresh[di]).map(di=>fresh[di].map(m=>`<button class="row link" data-dish="${esc(m.name)}"><span>${dn(di)} · ${esc(m.lbl.toLowerCase())}<br><small class="note">${esc(dn(m.name))}</small></span><span class="num">${BASE[m.name].tm||5} хв</span></button>`).join("")).join("")||'<div class="row"><span>Усе вже в заготовці</span></div>'}</div></div>
+  ${S.prepMode===2&&k===ss.length-1||S.prepMode===1?`<div class="sec"><div class="h2">Неділя · готуєш у день</div><div class="card rows">${sunday.map(m=>`<button class="row link" data-dish="${esc(m.name)}"><span>${esc(m.lbl)}<br><small class="note">${esc(dn(m.name))}</small></span><span class="num">${BASE[m.name].tm||5} хв</span></button>`).join("")}</div></div>`:""}
+  <div class="sec"><div class="h2">Зберігання</div><div class="card"><ul class="tips">
+    <li>Готова їжа в холодильнику — до 3 діб. Тому ${S.prepMode===1?"Пн–Ср — у холодильник, а Чт–Сб — одразу в морозилку.":"заготовок дві: неділя на Пн–Ср і середа на Чт–Сб."}</li>
+    ${S.prepMode===1?"<li>Контейнер з морозилки переклади в холодильник увечері напередодні.</li>":""}
+    <li>Охолоди до кімнатної не довше 1–2 годин і в холодильник.</li>
+    <li>Розігрівай до гарячого по всьому об'єму, вдруге не зберігай.</li></ul></div></div>`;
+}
+
+/* ---- progress ---- */
+function trend(){const W=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);if(W.length<2)return null;
+  const last=W.at(-1).d,from=iso(new Date(Date.parse(last)-21*864e5)),R=W.filter(x=>x.d>=from);if(R.length<2)return null;
+  const t=R.map(x=>Date.parse(x.d)/864e5),y=R.map(x=>x.w),n=R.length,mt=t.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;
+  let num=0,den=0;for(let i=0;i<n;i++){num+=(t[i]-mt)*(y[i]-my);den+=(t[i]-mt)**2}
+  const span=t.at(-1)-t.at(0);return den?{rate:num/den*7,span,n}:null}
+function advice(){const P=S.profile||SAMPLE,tr=trend();if(!tr||tr.span<10)return {txt:"Зважуйся 1–2 рази на тиждень. Через 2 тижні тут з'явиться порада, чи міняти калорії.",adj:0};
+  const r=tr.rate,w=P.w,rs=`${r>=0?"+":"−"}${fmt(Math.abs(r),2)} кг на тиждень`;
+  if(P.goal==="Набір маси"){if(r<.1)return {txt:`Вага майже не росте (${rs}). Додай 150 ккал на день.`,adj:150};if(r>.5)return {txt:`Вага росте швидко (${rs}) — частина піде в жир. Мінус 150 ккал.`,adj:-150};return {txt:`Темп ${rs} — саме те для набору. Нічого не міняй.`,adj:0}}
+  if(P.goal==="Рельєф"){if(r>-.2)return {txt:`Вага майже стоїть (${rs}). Мінус 150 ккал на день.`,adj:-150};if(r<-w*.01)return {txt:`Худнеш швидко (${rs}) — ризик втратити м'язи. Додай 150 ккал.`,adj:150};return {txt:`Темп ${rs} — добрий для рельєфу.`,adj:0}}
+  if(Math.abs(r)>.2)return {txt:`Вага ${r>0?"росте":"падає"} (${rs}). ${r>0?"Мінус":"Плюс"} 150 ккал, щоб утримати.`,adj:r>0?-150:150};return {txt:`Вага стабільна (${rs}).`,adj:0}}
+function chart(){const W=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);if(W.length<2)return "";
+  const x0=Date.parse(W[0].d),x1=Math.max(Date.parse(W.at(-1).d),x0+864e5),ys=W.map(v=>v.w),lo=Math.floor(Math.min(...ys)*2-1)/2,hi=Math.ceil(Math.max(...ys)*2+1)/2;
+  const X=d=>48+(Date.parse(d)-x0)/(x1-x0)*276,Y=w=>16+(hi-w)/(hi-lo)*128;
+  const avg=W.map((v,i)=>{const t=Date.parse(v.d),a=W.filter(u=>Date.parse(u.d)<=t&&t-Date.parse(u.d)<7*864e5);return [v.d,a.reduce((s,u)=>s+u.w,0)/a.length]});
+  const dl=d=>new Date(Date.parse(d)).toLocaleDateString("uk-UA",{day:"numeric",month:"short"});
+  return `<svg class="wchart" viewBox="0 0 340 172" role="img" aria-label="Графік ваги"><g class="grid">${[lo,(lo+hi)/2,hi].map(v=>`<line x1="48" x2="324" y1="${Y(v)}" y2="${Y(v)}"/><text x="42" y="${Y(v)+4}" text-anchor="end">${fmt(v,1)}</text>`).join("")}</g>
+   <polyline class="avg" points="${avg.map(([d,w])=>`${X(d)},${Y(w)}`).join(" ")}"/>${W.map(v=>`<circle cx="${X(v.d)}" cy="${Y(v.w)}" r="3.5"/>`).join("")}
+   <text class="ax" x="48" y="166">${dl(W[0].d)}</text><text class="ax" x="324" y="166" text-anchor="end">${dl(W.at(-1).d)}</text></svg>
+   <div class="legend"><span><i class="dot"></i>зважування</span><span><i class="ln"></i>середнє за 7 днів</span></div>`}
+function viewProg(){const P=S.profile||SAMPLE,W=[...S.weights].sort((a,b)=>a.d<b.d?-1:1),last=W.at(-1),tr=trend(),a=advice(),c=calc(S.profile);
+  return `<header class="top"><div class="brand"><h1>Прогрес</h1><small>${last?`остання: ${fmt(last.w,1)} кг`:"ще немає записів"}</small></div></header>
+  <form class="card wform" id="wf" novalidate><div class="duo"><div class="fld"><label for="wv">Вага, кг</label><input id="wv" type="number" inputmode="decimal" step="0.1" min="35" max="250" placeholder="${fmt(last?last.w:P.w,1)}"></div>
+    <div class="fld"><label for="wd">Дата</label><input id="wd" type="date" value="${iso(new Date())}" max="${iso(new Date())}"></div></div>
+    <button class="btn" type="submit">Записати</button><p class="hint">Зранку, після туалету й до їжі, 1–2 рази на тиждень.</p></form>
+  ${W.length>=2?`<div class="sec"><div class="h2">Динаміка</div><div class="card">${chart()}</div></div>`:""}
+  <div class="sec"><div class="h2">Що робити</div><div class="card" style="display:grid;gap:10px">
+    ${tr?`<div class="kv"><div><span>Темп</span><strong class="num">${tr.rate>=0?"+":"−"}${fmt(Math.abs(tr.rate),2)} кг/тижд</strong></div><div><span>За період</span><strong class="num">${fmt(tr.span)} дн</strong></div><div><span>Ціль</span><strong>${esc(P.goal)}</strong></div></div>`:""}
+    <p style="margin:0">${a.txt}</p>
+    ${a.adj?`<button class="btn" data-adj="${a.adj}">${a.adj>0?"Додати":"Зменшити на"} ${Math.abs(a.adj)} ккал → ${fmt(c.kcal+a.adj)} ккал</button>`:""}
+    ${last&&S.profile&&Math.abs(last.w-S.profile.w)>=.5?`<button class="btn ghost" data-wsync="1">Оновити вагу в профілі: ${fmt(S.profile.w,1)} → ${fmt(last.w,1)} кг</button>`:""}
+  </div></div>
+  ${W.length?`<div class="sec"><div class="h2">Записи</div><div class="card rows">${[...W].reverse().slice(0,12).map(v=>`<div class="row"><span>${new Date(Date.parse(v.d)).toLocaleDateString("uk-UA",{day:"numeric",month:"long"})}</span><span class="num">${fmt(v.w,1)} кг <button class="x-del" data-wdel="${v.d}" aria-label="Видалити запис">×</button></span></div>`).join("")}</div></div>`:""}`;
+}
+
+function seg(id,opts,val){return `<div class="seg" role="group" id="${id}">${opts.map(o=>`<button type="button" data-seg="${id}" data-v="${esc(o)}" aria-pressed="${o===val}">${esc(o)}</button>`).join("")}</div>`}
+const nv=v=>v>0?v:"";
+const TIPS=[
+ ["Як користуватися",`<p>1. У «Профілі» введи свої дані й ціль. Меню на тиждень підбереться саме, а порції підженуться під твої калорії.</p><p>2. У «Меню» торкнись страви — продукти в грамах, рецепт покроково і заміна на будь-яку іншу з тією ж калорійністю. Кружечок зліва — позначити, що вже з'їв. «Усі страви» — каталог з фільтрами і конструктор, де збираєш свою тарілку. Стрілки ↑↓ збоку міняють страви місцями, наприклад гейнер на ранок.</p><p>3. У «Профілі» → «Мій розклад» обери 3, 4 чи 5 прийомів на день і улюблені страви — тиждень складеться з них.</p><p>4. «Покупки» — список на тиждень, галочки знімаються щопонеділка, а будиночок позначає те, що вже є вдома. «Заготовка» — 1 або 2 сесії на тиждень з продуктами й порядком. «Прогрес» — записуй вагу, і додаток підкаже, чи міняти калорії.</p><p>5. Не їси якийсь продукт — познач у «Профілі» → «Що не їм» і обери, чим його замінювати (наприклад, молоко → вода, свинина → курка). Тоді страви лишаться в меню. Якщо заміни немає — страва підсвітиться, і ти обереш іншу.</p>`],
+ ["Як зважуватись і коригувати калорії",`<p>Зважуйся 1–2 рази на тиждень зранку, після туалету й до їжі. Дивись на середнє за 2 тижні: вага щодня скаче на 0,5–1 кг через воду й сіль.</p><p>Маса: якщо за 2 тижні вага не росте — додай 150–200 ккал у полі «Хочу їсти». Росте швидше за 0,5 кг на тиждень — забери 150.</p><p>Рельєф: якщо за 2 тижні вага стоїть — мінус 150–200 ккал. Падає швидше за 1% від ваги на тиждень — додай 150.</p>`],
+ ["Дні тренувань і відпочинку",`<p>Витрата від тренувань і кардіо рахується як середнє на день, тому меню однакове щодня.</p><p>Реально в дні тренувань ти витрачаєш більше, а в дні відпочинку менше. Це нормально: за тиждень усе вирівнюється.</p><p>Якщо в день довгого кардіо сильно голодний — додай перекус. У день відпочинку можна пропустити перекус, якщо не хочеться їсти.</p>`],
+ ["Як працює заготовка",`<p>Готова їжа в холодильнику безпечно стоїть до 3 діб, тому неділя покриває лише понеділок і вівторок.</p><p>У середу ввечері — друга коротка заготовка на четвер і п'ятницю. Вихідні — готуєш свіже.</p><p>Хочеш один раз на тиждень — порції на Чт–Пт одразу клади в морозилку, а ввечері перед днем перекладай у холодильник.</p>`],
+ ["Креатин і протеїн",`<p><b>Протеїн</b> — це просто зручна форма білка, а не обов'язкова добавка. Якщо білок у меню набирається з їжі, він не потрібен. Порівнюй ціну 100 г білка з куркою, яйцями чи сиром.</p><p><b>Креатин моногідрат</b> — одна з найдосліджених добавок для силових тренувань. У дослідженнях зазвичай беруть 3–5 г на день щодня і п'ють достатньо води. Без «завантаження» він теж працює, просто трохи повільніше.</p><p>Якщо є проблеми з нирками чи ти приймаєш ліки — перед будь-якими добавками порадься з лікарем.</p>`],
+ ["Коли звернутися до лікаря",`<p>Постійне здуття, біль у животі чи розлади після певних продуктів. Різке схуднення без причини. Запаморочення, слабкість, перебої в роботі серця на тренуваннях.</p><p>А також якщо ловиш себе на тому, що їжа чи вага стали постійним джерелом тривоги. Додаток допомагає планувати харчування, але не замінює лікаря.</p>`]];
+function viewMe(){
+  const P=S.profile||SAMPLE,c=calc(P),np=Object.keys(S.prefs.excl).length+Object.keys(S.prefs.dis).length+(S.prefs.noGl+S.prefs.noLac+S.prefs.noBob);
+  return `<header class="top"><div class="brand"><h1>Профіль</h1><small>${S.profile?"твої дані":"приклад — зміни під себе"}</small></div></header>
+  <form class="form card" id="pf" novalidate>
+    <fieldset class="fs"><legend>Про тебе</legend>
+      <div class="fld"><span class="lb">Стать</span>${seg("sex",["Чоловік","Жінка"],P.sex)}</div>
+      <div class="trio">
+        <div class="fld"><label for="w">Вага, кг</label><input id="w" type="number" inputmode="decimal" min="40" max="200" step="0.1" value="${P.w}"></div>
+        <div class="fld"><label for="h">Зріст, см</label><input id="h" type="number" inputmode="numeric" min="140" max="220" value="${P.h}"></div>
+        <div class="fld"><label for="age">Вік</label><input id="age" type="number" inputmode="numeric" min="18" max="80" value="${P.age}"></div></div>
+    </fieldset>
+    <fieldset class="fs"><legend>Активність</legend>
+      <div class="fld"><span class="lb">Протягом дня</span><div class="seg" role="group" id="life">${LIFE.map((x,i)=>`<button type="button" data-seg="life" data-v="${esc(x[0])}" aria-pressed="${i===P.life}">${esc(x[0])}<small>${esc(x[2])}</small></button>`).join("")}</div><p class="hint">Обирай за середньою кількістю кроків на день — її видно в телефоні чи годиннику. Окремі прогулянки «для кардіо» від 30 хвилин краще внести нижче в кардіо як «Швидка ходьба».</p></div>
+      <div class="duo">
+        <div class="fld"><label for="strN">Силові, разів на тиждень</label><input id="strN" type="number" inputmode="numeric" min="0" max="14" value="${P.strN}"></div>
+        <div class="fld"><label for="strMin">Хвилин за раз</label><input id="strMin" type="number" inputmode="numeric" min="0" max="240" value="${P.strMin}"></div></div>
+      <div class="fld"><label for="cardio">Кардіо</label><select id="cardio">${CARDIO.map((x,i)=>`<option value="${i}" ${i==P.cardio?"selected":""}>${x[0]}</option>`).join("")}</select></div>
+      <div class="duo">
+        <div class="fld"><label for="cN">Кардіо, разів на тиждень</label><input id="cN" type="number" inputmode="numeric" min="0" max="14" value="${nv(P.cN)}" placeholder="0"></div>
+        <div class="fld"><label for="cMin">Хвилин за раз</label><input id="cMin" type="number" inputmode="numeric" min="0" max="300" value="${nv(P.cMin)}" placeholder="0"></div></div>
+      <p class="hint">Тренування й кардіо рахуються як середнє на день. У дні відпочинку ти витрачаєш менше, у дні тренувань — більше, і за тиждень це вирівнюється.</p>
+    </fieldset>
+    <fieldset class="fs"><legend>Як їси зараз <span class="hint" style="font-family:var(--f-body)">· необов'язково</span></legend>
+      <div class="fld"><label for="cur">Скільки ккал їм зараз на день</label><input id="cur" type="number" inputmode="numeric" min="0" max="7000" value="${nv(P.cur)}" placeholder="не знаю — порахувати за формулою"></div>
+      <div class="fld"><span class="lb">Вага за останні 2–3 тижні</span>${seg("trend",["Стоїть","Росте","Падає"],P.trend)}</div>
+      <div class="fld"><label for="trendKg">Якщо змінюється — на скільки кг на тиждень</label><input id="trendKg" type="number" inputmode="decimal" min="0" max="2" step="0.1" value="${nv(P.trendKg)}" placeholder="0,3"></div>
+      <p class="hint">Якщо знаєш, скільки їси, це точніше за будь-яку формулу. Твою реальну підтримку порахуємо саме з цього.</p>
+    </fieldset>
+    <fieldset class="fs"><legend>Ціль</legend>
+      ${seg("goal",["Набір маси","Рельєф","Підтримка"],P.goal)}
+      <div class="fld"><span class="lb">Бюджет</span>${seg("budget",["Економ","Стандарт"],P.budget)}</div>
+      <div class="fld"><label for="want">Хочу їсти, ккал на день</label><input id="want" type="number" inputmode="numeric" min="0" max="7000" value="${nv(P.want)}" placeholder="рекомендація: ${fmt(c.rec)}"></div>
+      <p class="hint">Залиш порожнім — візьмемо рекомендацію.</p>
+    </fieldset>
+    <button class="btn" type="submit">Зберегти й оновити меню</button>
+  </form>
+  <div class="sec"><div class="h2">Твоя ціль на день</div><div class="card" style="display:grid;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><div><div class="note">${c.own?"Твоя калорійність":"Рекомендовано"}</div><div class="big num">${fmt(c.kcal)}</div></div><div style="text-align:right"><div class="note">Очікуваний темп</div><b class="num">${c.pace}</b></div></div>
+    <div class="kv"><div><span>Білок</span><strong class="num">${c.prot} г</strong></div><div><span>Жири</span><strong class="num">${c.fat} г</strong></div><div><span>Вуглеводи</span><strong class="num">${c.carb} г</strong></div></div>
+    <div class="rows">
+      <div class="row"><span>Підтримка (вага стоїть)<br><small class="note">${c.src}</small></span><span class="num">${fmt(c.maint)} ккал</span></div>
+      <div class="row"><span>${c.diff>=0?"Профіцит":"Дефіцит"} від підтримки</span><span class="num">${c.diff>=0?"+":"−"}${fmt(Math.abs(c.kcal-c.maint))} ккал · ${Math.round(Math.abs(c.diff)*100)}%</span></div>
+      <div class="row"><span>Базовий обмін</span><span class="num">${fmt(c.bmr)} ккал</span></div>
+      <div class="row"><span>Тренування й кардіо, в середньому</span><span class="num">${fmt(c.ex)} ккал/день</span></div>
+      <div class="row"><span>Індекс маси тіла</span><span class="num">${fmt(c.bmi,1)}</span></div></div>
+    ${c.warns.length?c.warns.map(w=>`<div class="warn">${w}</div>`).join(""):`<div class="okmsg">Усе в межах норми. Зважуйся 1–2 рази на тиждень зранку.</div>`}
+  </div></div>
+  <div class="sec"><div class="h2">Що не їм</div><button class="btn ghost" data-prefs="1" style="text-align:left;display:flex;justify-content:space-between"><span>Продукти, страви, глютен, лактоза</span><b>${np?np+" обрано":"налаштувати"}</b></button></div>
+  ${API?`<div class="sec"><div class="h2">Підписка</div><div class="card sub">${ACC.mode==="paid"?`<div><b>Активна</b><p class="note">до ${new Date(ACC.until).toLocaleDateString("uk-UA",{day:"numeric",month:"long"})}, продовжується автоматично. Скасувати: Налаштування Telegram → Мої зірки.</p></div>`:`<div><b>Безкоштовна версія</b><p class="note">Калькулятор і меню на понеділок. Повний тиждень, покупки й заготовка — ${ACC.price} ⭐ на місяць.</p></div><button class="btn" data-pay="1">Відкрити повний доступ</button>`}</div></div>`:""}
+  <div class="sec"><div class="h2">Мій розклад${full()?"":` <span class="lkt">${lockI} у підписці</span>`}</div><div class="card" style="display:grid;gap:12px">
+    <div class="fld"><span class="lb">Прийомів їжі на день</span><div class="seg" role="group">${[[3,"без перекусу"],[4,"1 перекус"],[5,"2 перекуси"]].map(([k,l])=>`<button type="button" data-meals="${k}" aria-pressed="${k===S.meals}">${k}<small>${l}</small></button>`).join("")}</div></div>
+    <div class="fld"><span class="lb">Улюблені страви</span><div class="rows">${FAVT.map(([ty,l])=>{const c=(S.fav[ty]||[]).length;return `<button class="btn ghost" data-fav="${ty}" style="text-align:left;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>${l}</span><b>${c?c+" обрано":"з готового тижня"}</b></button>`}).join("")}</div>
+    <p class="hint">Тиждень складеться з улюблених по черзі. На сніданок можна обрати й основну страву — будь-що.</p></div></div></div>
+  <div class="sec"><div class="h2">Як складається меню</div><div class="card fld"><label for="tpl">Для прийомів без улюблених страв</label><select id="tpl"><option value="">Різноманітне — нове щотижня (рекомендовано)</option>${Object.keys(DATA.weeks).map(t=>`<option ${t===S.tpl?"selected":""} value="${esc(t)}">Готовий тиждень: ${esc(t)}</option>`).join("")}</select><p class="hint">Різноманітне меню чергує курку, індичку, свинину, рибу, яйця й молочне, рибу ставить не частіше 3 разів на тиждень і не двічі на день, враховує бюджет і ціль.</p></div></div>
+  <div class="sec"><div class="h2">Поради</div>${TIPS.map(([t,b])=>`<details class="tip"><summary>${t}</summary><div>${b}</div></details>`).join("")}</div>
+  <p class="note" style="margin-top:16px">Це орієнтир для здорових дорослих 18+, а не медична порада. Якщо є хронічні хвороби, проблеми з травленням чи ти приймаєш ліки, спершу порадься з лікарем. Витрата на тренуваннях порахована за усередненими коефіцієнтами навантаження. Ціни: ${esc(DATA.priceDate)}, без акцій.</p>`;
+}
+
+function render(){
+  rebuildBase();rebuild();buildPlan();if(!full())S.day=0;
+  renderTabs();
+  $("#app").innerHTML=(!full()&&S.tab==="shop")?lockedView("Покупки","Список покупок на тиждень"):(!full()&&S.tab==="prep")?lockedView("Заготовка","План заготовки на тиждень"):({menu:viewMenu,shop:viewShop,prep:viewPrep,prog:viewProg,me:viewMe,cat:viewCat}[S.tab]||viewMenu)();
+  renderIntro();
+}
+
+/* ---- intro ---- */
+const INTRO=[
+ ["Меню під твою ціль","Маса чи рельєф — додаток підбирає готовий тиждень і підганяє порції саме під твої калорії.",["Звичайна домашня їжа з будь-якого супермаркету","Ціни в гривнях: видно, скільки коштує кожен день"]],
+ ["Не подобається — заміни","Торкнись страви, і побачиш продукти в грамах та варіанти заміни з тією ж калорійністю.",["Список покупок збирається сам","Заготовка в неділю: ~1,5 години, і їжа на 2 дні готова"]],
+ ["Почнімо","Введи вагу, зріст, активність і ціль. Це займе хвилину. Якщо знаєш, скільки зараз їси, — вкажи, так розрахунок буде точнішим.",["Потім познач продукти, які не їси","Усе можна змінити пізніше в «Профілі»"]]];
+function renderIntro(){
+  const el=$("#intro");
+  if(S.seenIntro||S.profile){el.innerHTML="";return}
+  const i=S.introStep,[h,p,li]=INTRO[i],last=i===INTRO.length-1;
+  el.innerHTML=`<div class="intro" role="dialog" aria-label="Знайомство"><div><div class="step">Крок ${i+1} / ${INTRO.length}</div><h2>${h}</h2><p>${p}</p><ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+   <div><div class="dots">${INTRO.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>
+   <div class="split"><button class="btn ghost" data-intro="skip">${last?"Подивитися приклад":"Пропустити"}</button><button class="btn" data-intro="${last?"start":"next"}">${last?"Ввести дані":"Далі"}</button></div></div></div>`;
+}
+
+/* ---- sheets ---- */
+/* ---- recipe block ---- */
+function recipeBlock(name){const d=DATA.dishes[name];if(!d||!d.r||!d.r.length)return "";
+  return `<div><div class="grp">Як готувати${d.tm?` · ${d.tm} хв`:""}</div><div class="card"><ol class="tips steps">${d.r.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div></div>`}
+
+/* ---- dish sheet (catalog / prep) ---- */
+function openDish(name){const D=DISH[name];if(!D)return;
+  const b=conflict(name),ty=D.type,isFav=(S.fav[ty]||[]).includes(name),favL=FAVT.find(x=>x[0]===ty)[1].toLowerCase(),dis=!!S.prefs.dis[name];
+  const ing=D.items.map(([pn,g,from])=>`<div class="row"><span>${pn?esc(pn):esc(from)}${pn&&from?`<br><small class="note">замість: ${esc(short(from).toLowerCase())}</small>`:""}</span><span class="num">${fmt(Math.round(g/5)*5)} ${pn?"г":"мл"}</span></div>`).join("");
+  $("#layer").innerHTML=`<div class="scrim" data-close="1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(name)}"><div class="in">
+    <div class="grab"></div><h3>${esc(dn(name))}</h3>${dn(name)!==name?`<p class="note" style="margin:0">Оригінал: ${esc(name)}</p>`:""}
+    <div class="chips">${D.mine?'<span class="chip sw">моя страва</span>':""}<span class="chip">${TYPEN[ty]}</span>${D.go?'<span class="chip">на ходу</span>':""}${D.ma?'<span class="chip">для заготовки</span>':""}${D.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</div>
+    ${b?`<div class="warn">Не підходить: ${esc(b)}.</div>`:""}
+    <div class="kv card"><div><span>Базова порція</span><strong class="num">${fmt(D.kc)} ккал</strong></div><div><span>Білок</span><strong class="num">${fmt(D.p)} г</strong></div><div><span>Ціна</span><strong class="num">${fmt(D.cost)} грн</strong></div></div>
+    <p class="note">У меню порція підганяється під твої калорії, тут — базова.</p>
+    <div><div class="grp">Продукти</div><div class="card rows">${ing}</div></div>
+    ${recipeBlock(name)}
+    ${b?"":`<button class="btn ghost" data-favt="${esc(ty)}" data-favd="${esc(name)}" data-redish="1">${isFav?"★ Прибрати з улюблених":"☆ В улюблені "+esc(favL)}</button>`}
+    ${D.mine?`<button class="btn ghost danger-t" data-delmine="${esc(name)}">Видалити мою страву</button>`:`<button class="btn ghost" data-${dis?"undis":"dis"}="${esc(name)}" data-redish="1">${dis?"Прибрати з «не подобається»":"Не подобається ця страва"}</button>`}
+    <button class="btn ghost" data-close="1">Закрити</button></div></div>`;
+  $("#layer .sheet").dataset.dish=name;tgBack(true);
+}
+
+/* ---- plate builder ---- */
+const BLD={
+ carb:["Гречка «Ситий двір»","Рис круглий «Ситий двір»","Булгур «Attuale»","Кус-кус птітім «Trapeza»","Макарони пера «Повна Чаша»","Картопля біла","Вівсяні пластівці «Премія»","Хлібці рисові «День у День»"],
+ prot:["Куряче філе","Куряче стегно (з кісткою)","Куряча гомілка","Індиче філе","Фарш курячий з філе","Фарш свино-яловичий","Свинина (гуляш)","Печінка яловича","Тунець у розсолі «Повна Чаша»","Скумбрія натуральна з олією, консерва «Своя Лінія»","Хек тушка заморожений","Минтай тушка заморожений","Скумбрія атлантична заморожена","Фарш з хека «Veladis»","Яйця С1 «Ситий двір»","Сир кисломолочний 5% «Премія»","Сир кисломолочний безлактозний 5% «Український»","Протеїн сироватковий","Квасоля відварена «Верес»"],
+ veg:["Огірок","Помідор","Броколі","Кабачок","Перець солодкий червоний","Морква","Капуста білоголова","Цибуля ріпчаста","Банан","Яблуко Гала"]};
+const BT={Основна:{p:40,k:650},Сніданок:{p:30,k:500},Перекус:{p:25,k:350}};
+const COOK={
+ "Гречка «Ситий двір»":"Гречку промий і вари 15–20 хв у підсоленій воді (1:2).","Рис круглий «Ситий двір»":"Рис промий і вари 15–18 хв (1:2).","Булгур «Attuale»":"Булгур вари 12–15 хв (1:2).","Кус-кус птітім «Trapeza»":"Птітім вари 8–10 хв у підсоленій воді.","Макарони пера «Повна Чаша»":"Макарони відвари за часом на пачці.","Картопля біла":"Картоплю відвари 20 хв або запечи часточками 35 хв при 200 °C.","Вівсяні пластівці «Премія»":"Пластівці вари 4–5 хв у воді або молоці.","Хлібці рисові «День у День»":"Хлібці готувати не треба.",
+ "Куряче філе":"Філе наріж і обсмаж 7–8 хв або запечи 20 хв.","Куряче стегно (з кісткою)":"Стегна запікай 40–45 хв при 200 °C.","Куряча гомілка":"Гомілки запікай 45 хв при 200 °C.","Індиче філе":"Індичку наріж і обсмаж 8–10 хв.","Фарш курячий з філе":"Фарш обсмаж 8–10 хв або зроби котлети.","Фарш свино-яловичий":"Фарш обсмаж 10–12 хв, розбиваючи грудочки.","Свинина (гуляш)":"Свинину обсмаж і туши 40 хв з водою.","Печінка яловича":"Печінку наріж і смаж 3–4 хв на сильному вогні.","Тунець у розсолі «Повна Чаша»":"Злий розсіл, тунець готувати не треба.","Скумбрія натуральна з олією, консерва «Своя Лінія»":"Відкрий консерву і розбери рибу виделкою.","Хек тушка заморожений":"Розморозь з вечора, запікай 20 хв при 200 °C.","Минтай тушка заморожений":"Розморозь з вечора, туши або запікай 15–20 хв.","Скумбрія атлантична заморожена":"Розморозь з вечора, запікай 20–25 хв при 200 °C.","Фарш з хека «Veladis»":"Розморозь, зроби котлети і смаж по 4 хв з кожного боку.","Яйця С1 «Ситий двір»":"Яйця звари 10 хв або засмаж омлетом.","Сир кисломолочний 5% «Премія»":"Сир готувати не треба.","Сир кисломолочний безлактозний 5% «Український»":"Сир готувати не треба.","Протеїн сироватковий":"Протеїн збий з водою в шейкері.","Квасоля відварена «Верес»":"Злий рідину з квасолі і прогрій 3–5 хв."};
+function bldItems(B){if(!B.prot)return null;const T=BT[B.t],P=PROD[B.prot];
+  const pg=Math.min(Math.max(Math.round(T.p/(P.p*P.ed/100)/10)*10,40),400);
+  const it=[[B.prot,pg]];for(const v of B.veg.slice(0,3))it.push([v,v==="Цибуля ріпчаста"?40:100]);
+  if(B.oil)it.push(["Олія соняшникова «Щедрий Дар»",10]);
+  if(B.carb){const C=PROD[B.carb],k=nutr(it).kc,per=C.kc*C.ed/100,min=B.carb==="Картопля біла"?150:B.carb.startsWith("Хлібці")?20:40;
+    it.push([B.carb,Math.min(Math.max(Math.round((T.k-k)/per/10)*10,min),B.carb==="Картопля біла"?500:150)])}
+  return it}
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const NICK={"Гречка «Ситий двір»":"гречка","Рис круглий «Ситий двір»":"рис","Булгур «Attuale»":"булгур","Кус-кус птітім «Trapeza»":"птітім","Макарони пера «Повна Чаша»":"макарони","Картопля біла":"картопля","Вівсяні пластівці «Премія»":"вівсянка","Хлібці рисові «День у День»":"рисові хлібці","Куряче стегно (з кісткою)":"курячі стегна","Куряча гомілка":"гомілки","Фарш курячий з філе":"курячий фарш","Фарш свино-яловичий":"фарш","Свинина (гуляш)":"свинина","Печінка яловича":"печінка","Тунець у розсолі «Повна Чаша»":"тунець","Скумбрія натуральна з олією, консерва «Своя Лінія»":"скумбрія (консерва)","Хек тушка заморожений":"хек","Минтай тушка заморожений":"минтай","Скумбрія атлантична заморожена":"скумбрія","Фарш з хека «Veladis»":"рибні котлети","Яйця С1 «Ситий двір»":"яйця","Сир кисломолочний 5% «Премія»":"сир","Сир кисломолочний безлактозний 5% «Український»":"безлактозний сир","Протеїн сироватковий":"протеїн","Квасоля відварена «Верес»":"квасоля","Перець солодкий червоний":"перець","Капуста білоголова":"капуста","Цибуля ріпчаста":"цибуля","Яблуко Гала":"яблуко"};
+function bldName(B){const parts=[B.prot,B.carb,...B.veg.slice(0,2)].filter(Boolean).map(x=>(NICK[x]||short(x)).toLowerCase());
+  const s=parts.join(" + ");return s.charAt(0).toUpperCase()+s.slice(1)}
+function openBuilder(fromKey){
+  const B=S.bld=S.bld||{t:"Основна",carb:"",prot:"",veg:[],oil:true,key:fromKey||"",name:""};if(fromKey!==undefined&&fromKey!==null)B.key=fromKey;
+  const it=bldItems(B),N=it?nutr(it):null;B.lastAuto=it?bldName(B):"";const nm=B.name||B.lastAuto;
+  const chip=(grp,n,on,bad)=>`<button data-bpick="${grp}" data-v="${esc(n)}" aria-pressed="${on}" ${bad?"disabled":""}>${esc(cap(NICK[n]||short(n)))}</button>`;
+  const ex=n=>S.prefs.excl[n];
+  $("#layer").innerHTML=`<div class="scrim" data-close="1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Конструктор тарілки"><div class="in">
+    <div class="grab"></div><h3>Зібрати свою страву</h3>
+    <p class="note">Обери гарнір, білок і до трьох овочів чи фруктів. Грами додаток підбере сам, а в меню порція підженеться під твої калорії.</p>
+    <div class="tog">${["Сніданок","Основна","Перекус"].map(t=>`<button data-bt="${t}" aria-pressed="${B.t===t}">${t==="Основна"?"Обід / вечеря":t}</button>`).join("")}</div>
+    <div><div class="grp">Гарнір</div><div class="tog pick"><button data-bpick="carb" data-v="" aria-pressed="${!B.carb}">без гарніру</button>${BLD.carb.map(n=>chip("carb",n,B.carb===n,ex(n))).join("")}</div></div>
+    <div><div class="grp">Білок</div><div class="tog pick">${BLD.prot.map(n=>chip("prot",n,B.prot===n,ex(n))).join("")}</div></div>
+    <div><div class="grp">Овочі й фрукти · до 3</div><div class="tog pick">${BLD.veg.map(n=>chip("veg",n,B.veg.includes(n),ex(n))).join("")}</div></div>
+    <div class="tog"><button data-boil="1" aria-pressed="${!!B.oil}">Готую на олії (10 г)</button></div>
+    ${it?`<div class="card rows">${it.map(([pn,g])=>`<div class="row"><span>${esc(pn)}</span><span class="num">${fmt(g)} г</span></div>`).join("")}<div class="row tot"><span><b>Разом</b></span><span class="num"><b>${fmt(N.kc)} ккал · ${fmt(N.p)} г білка · ${fmt(N.cost)} грн</b></span></div></div>
+      <div class="fld"><label for="bname">Назва</label><input id="bname" type="text" maxlength="60" value="${esc(nm)}"></div>
+      <button class="btn" data-bsave="1">${B.key?"Зберегти й поставити в меню":"Зберегти в мої страви"}</button>`:`<div class="info">Обери хоча б білок — і побачиш грами та калорії.</div>`}
+    <button class="btn ghost" data-close="1">Скасувати</button></div></div>`;
+  tgBack(true);
+}
+function reopenBuilder(){const sh=document.querySelector(".sheet"),y=sh?sh.scrollTop:0;const nm=$("#bname");if(nm&&S.bld)S.bld.name=nm.value===S.bld.lastAuto?"":nm.value;openBuilder(null);const n=document.querySelector(".sheet");if(n){n.style.animation="none";n.scrollTop=y}}
+function saveBuilder(){const B=S.bld,it=bldItems(B);if(!it)return;
+  let name=($("#bname")&&$("#bname").value.trim())||bldName(B);if(ORIG.includes(name))name+=" (моя)";
+  const steps=[...new Set(it.map(([pn])=>COOK[pn]).filter(Boolean))];
+  if(B.veg.length)steps.push("Овочі наріж: свіжі — подавай так, броколі чи кабачок — обсмаж 5–7 хв.");
+  steps.push("Склади все в тарілку або контейнер. Посоли й поперчи до смаку.");
+  S.custom[name]={t:B.t,i:it,ma:B.t==="Основна"&&!B.prot.startsWith("Протеїн"),tm:30,r:steps,mine:true};
+  const key=B.key;S.bld=null;save();rebuildBase();rebuild();
+  if(key)S.swaps[key]=name;save();closeSheet();if(!key){S.tab="cat";S.catF.ty="mine"}render();haptic();
+}
+
+function openMeal(s,di){
+  if(di!=null)S.day=di;
+  const m=dayMeals(S.day).find(x=>x.s==s);if(!m)return;
+  const D=DISH[m.name],ing=D.items.map(([pn,g,from])=>`<div class="row"><span>${pn?esc(pn):esc(from)}${D.left.includes(pn)?' <b style="color:var(--warn)">· не їм</b>':""}${pn&&from?`<br><small class="note">замість: ${esc(short(from).toLowerCase())}</small>`:""}</span><span class="num">${fmt(Math.round(g*m.portion/5)*5)} ${pn?"г":"мл"}</span></div>`).join("")
+    +D.notes.filter(x=>x.startsWith("без: ")).map(x=>`<div class="row"><span class="note">${esc(x[0].toUpperCase()+x.slice(1))}</span><span></span></div>`).join("");
+  const all=Object.entries(DISH).filter(([n])=>n!==m.name&&!conflict(n)).map(([n,d])=>{const por=r1(Math.min(Math.max(m.slotKc/d.kc,.5),2.5));return {n,ty:d.type,por,p:d.p*por,cost:d.cost*por}}).sort((a,b)=>Math.abs(a.por-1)-Math.abs(b.por-1)||b.p-a.p);
+  const alts=all.filter(a=>a.ty===m.slotType),other=all.filter(a=>a.ty!==m.slotType);
+  const altB=a=>`<button class="alt" data-swap="${esc(m.key)}" data-to="${esc(a.n)}"><span class="a">${esc(dn(a.n))}</span><span class="b num">×${fmt(a.por,1)} · ${fmt(a.p)} г білка<br>${fmt(a.cost)} грн</span></button>`;
+  const isFav=(S.fav[m.slotType]||[]).includes(m.name),favL=FAVT.find(x=>x[0]===m.slotType)[1].toLowerCase();
+  const dis=!!S.prefs.dis[m.name];
+  $("#layer").innerHTML=`<div class="scrim" data-close="1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(m.name)}"><div class="in">
+    <div class="grab"></div><h3>${esc(dn(m.name))}</h3>
+    ${m.bad?`<div class="warn">Ця страва тобі не підходить (${esc(m.bad)}). Обери заміну нижче${D.left.some(pn=>SUBS[pn])?" або вкажи, чим замінювати продукт, у «Що не їм»":""}.</div>`:""}
+    ${D.notes.length&&!m.bad?`<div class="info">Твій варіант: ${esc(D.notes.join("; "))}.</div>`:""}
+    <div class="kv card"><div><span>Порція</span><strong class="num">×${fmt(m.portion,1)}</strong></div><div><span>Ккал</span><strong class="num">${fmt(m.kc)}</strong></div><div><span>Білок</span><strong class="num">${fmt(m.p)} г</strong></div></div>
+    <div><div class="grp">Продукти на цю порцію</div><div class="card rows">${ing}</div></div>
+    ${recipeBlock(m.name)}
+    ${m.swapped?`<button class="btn ghost" data-unswap="${esc(m.key)}">Повернути страву з плану: ${esc(dn(m.orig))}</button>`:""}
+${full()?`    <button class="btn ghost" data-build="${esc(m.key)}">Зібрати свою страву на ${esc(m.lbl.toLowerCase())}</button>
+    <div><div class="grp">Замінити на (калорії лишаться ті самі)</div><div class="rows">${alts.length?alts.map(altB).join(""):'<div class="info">Немає страв, які тобі підходять. Спробуй у «Профіль» → «Що не їм» обрати, чим замінювати продукт, який не їси.</div>'}</div></div>
+    ${other.length?`<details class="tip"><summary>Інші страви на ${esc(m.lbl.toLowerCase())} (${other.length})</summary><div class="rows">${other.map(altB).join("")}</div></details>`:""}
+    ${m.bad?"":`<button class="btn ghost" data-favt="${esc(m.slotType)}" data-favd="${esc(m.name)}" data-reopen="${m.s}">${isFav?"★ Прибрати з улюблених":"☆ В улюблені "+esc(favL)}</button>`}
+`:`<div class="info">Замінити страву, змінити порядок чи додати в улюблені можна з підпискою.</div><button class="btn" data-pay="1">Відкрити повний доступ</button>`}
+    <button class="btn ghost" data-${dis?"undis":"dis"}="${esc(m.name)}" data-reopen="${m.s}">${dis?"Прибрати з «не подобається»":"Не подобається ця страва"}</button>
+    <button class="btn ghost" data-close="1">Закрити</button></div></div>`;
+  tgBack(true);
+}
+function subRow(n){const cur=(S.prefs.sub||{})[n]||"";
+  const opts=SUBS[n].map(subLabel);
+  return `<div class="subs" role="group" aria-label="Чим замінювати"><span class="lb">Замінювати на</span>${["",...opts].map(o=>`<button data-sub="${esc(n)}" data-to="${esc(o)}" aria-pressed="${o===cur}">${o?esc(o):"нічим"}</button>`).join("")}</div>`}
+function openPrefs(first){
+  const P=S.prefs,cats={};
+  const U=usedProducts();for(const p of DATA.products)if(U.includes(p.n))(cats[p.cat]=cats[p.cat]||[]).push(p.n);
+  const dl=Object.keys(P.dis);
+  $("#layer").innerHTML=`<div class="scrim" data-close="1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Що не їм"><div class="in">
+    <div class="grab"></div><h3>Що не їм</h3>
+    ${first?`<div class="info">Останній крок. Познач, що не їси, і ми підсвітимо страви, які треба замінити. Можна пропустити.</div>`:`<p class="note">«Без лактози» — молоко, сир і тверді сири самі заміняться безлактозними. Познач продукт і, якщо хочеш, обери, чим його замінювати, — страви з ним лишаться в меню. Якщо «нічим», страва підсвітиться червоним, і ти обереш іншу.</p>`}
+    <div class="tog">${[["noGl","Без глютену"],["noLac","Без лактози"],["noBob","Без бобових"]].map(([k,l])=>`<button data-flt="${k}" aria-pressed="${!!P[k]}">${l}</button>`).join("")}</div>
+    ${dl.length?`<div><div class="grp">Не подобаються страви</div><div class="rows">${dl.map(n=>`<button class="item ex" data-undis="${esc(n)}"><span class="box">×</span><span class="nm">${esc(n)}</span><span class="q">повернути</span></button>`).join("")}</div></div>`:""}
+    ${Object.entries(cats).map(([c,its])=>`<div><div class="grp">${esc(c)}</div><div class="rows">${its.map(n=>`<button class="item ${P.excl[n]?"ex":""}" data-ex="${esc(n)}" aria-pressed="${!!P.excl[n]}"><span class="box">${P.excl[n]?"×":""}</span><span class="nm">${esc(n)}</span><span></span></button>${P.excl[n]&&SUBS[n]?subRow(n):""}`).join("")}</div></div>`).join("")}
+    <button class="btn" data-close="1">Готово</button></div></div>`;
+  tgBack(true);
+}
+function reopenPrefs(){const sh=document.querySelector(".sheet"),y=sh?sh.scrollTop:0,first=!!document.querySelector(".sheet .info");
+  openPrefs(first);const n=document.querySelector(".sheet");if(n){n.style.animation="none";n.scrollTop=y}}
+function openFav(ty){
+  const sel=S.fav[ty]||[],lbl=FAVT.find(x=>x[0]===ty)[1];
+  const order=[ty,...Object.keys(TYPEN).filter(x=>x!==ty)];
+  $("#layer").innerHTML=`<div class="scrim" data-close="1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(lbl)}" data-sheet="fav" data-ty="${esc(ty)}"><div class="in">
+    <div class="grab"></div><h3>${esc(lbl)}</h3>
+    <p class="note">Обери 2 і більше страв — тиждень складеться з них по черзі, а порції підженуться під твої калорії. Нічого не обрано — страви з готового тижня.</p>
+    ${order.map(t=>`<div><div class="grp">${TYPEN[t]}</div><div class="rows">${Object.keys(DISH).filter(n=>DISH[n].type===t).map(n=>{const on=sel.includes(n),bad=conflict(n);
+      return `<button class="item ${on?"done fav":""}" data-fsel="${esc(n)}" aria-pressed="${on}" ${bad?"disabled":""}><span class="box">${on?"✓":""}</span><span class="nm">${esc(n)}${bad?`<div class="q">не підходить: ${esc(bad)}</div>`:""}</span><span></span></button>`}).join("")}</div></div>`).join("")}
+    <div class="split">${sel.length?`<button class="btn ghost" data-fclear="1">Очистити</button>`:""}<button class="btn" data-close="1">Готово${sel.length?" · "+sel.length:""}</button></div></div></div>`;
+  tgBack(true);
+}
+function reopenFav(){const sh=document.querySelector(".sheet"),y=sh?sh.scrollTop:0,ty=sh.dataset.ty;openFav(ty);const n=document.querySelector(".sheet");if(n){n.style.animation="none";n.scrollTop=y}}
+function closeSheet(){$("#layer").innerHTML="";tgBack(false)}
+function tgBack(on){if(TG())try{on?TG().BackButton.show():TG().BackButton.hide()}catch(e){}}
+function fixNext(){const b=badAll()[0];S.tab="menu";if(b){S.day=b.di;render();openMeal(b.s,b.di)}else render()}
+
+/* ---- events ---- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,[data-close]");if(!b)return;const d=b.dataset;
+  if(d.tab){S.tab=d.tab;closeSheet();render();window.scrollTo(0,0);return}
+  if(d.go){S.tab=d.go;render();window.scrollTo(0,0);return}
+  if(d.intro){if(d.intro==="next"){S.introStep++;renderIntro();return}
+    S.seenIntro=true;save();if(d.intro==="start"){S.tab="me";S.firstPrefs=true}render();window.scrollTo(0,0);return}
+  if(d.day){S.day=+d.day;render();return}
+  if(d.pay){closeSheet();openPay();return}
+  if(d.buy){buy();return}
+  if(!full()&&(d.mv!==undefined||d.meals||d.fav||d.swap||d.favt||d.build)){closeSheet();openPay();return}
+  if(d.shuffle){S.shuffle={wk:weekKey(),n:shuffleN()+1};save();render();haptic();return}
+  if(d.eat!==undefined){const k=dayKey(S.day),o=S.eaten[k]=S.eaten[k]||{};if(o[d.eat])delete o[d.eat];else o[d.eat]=1;if(!Object.keys(o).length)delete S.eaten[k];save();render();haptic();return}
+  if(d.build){S.bld=null;openBuilder(d.build==="1"?"":d.build);return}
+  if(d.bt){S.bld.t=d.bt;reopenBuilder();return}
+  if(d.bpick){const B=S.bld,v=d.v;if(d.bpick==="veg"){const k=B.veg.indexOf(v);if(k>=0)B.veg.splice(k,1);else if(B.veg.length<3)B.veg.push(v)}else B[d.bpick]=v;reopenBuilder();haptic();return}
+  if(d.boil){S.bld.oil=!S.bld.oil;reopenBuilder();return}
+  if(d.bsave){saveBuilder();return}
+  if(d.dish){openDish(d.dish);return}
+  if(d.cty!==undefined){S.catF.ty=d.cty;render();return}
+  if(d.cf){S.catF[d.cf]=!S.catF[d.cf];render();return}
+  if(d.delmine){const n=d.delmine;delete S.custom[n];for(const k of Object.keys(S.swaps))if(S.swaps[k]===n)delete S.swaps[k];for(const t of Object.keys(S.fav))S.fav[t]=S.fav[t].filter(x=>x!==n);save();closeSheet();render();return}
+  if(d.home){if(S.home[d.home])delete S.home[d.home];else{S.home[d.home]=1;delete S.checked[d.home]}save();render();haptic();return}
+  if(d.pmode){S.prepMode=+d.pmode;S.prepSess=0;save();render();return}
+  if(d.psess!==undefined){S.prepSess=+d.psess;render();return}
+  if(d.adj){const c=calc(S.profile);S.profile=S.profile||Object.assign({},SAMPLE);const W=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);if(W.length)S.profile.w=W.at(-1).w;S.profile.want=c.kcal+(+d.adj);save();render();haptic();return}
+  if(d.wsync){const W=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);if(S.profile&&W.length){S.profile.w=W.at(-1).w;save();render()}return}
+  if(d.wdel){S.weights=S.weights.filter(x=>x.d!==d.wdel);save();render();return}
+  if(d.mv!==undefined){const ms=dayMeals(S.day),i=+d.mv,j=i+(+d.dir),A=ms[i],B=ms[j];if(!A||!B)return;
+    const set=(m,v)=>{if(v===m.orig)delete S.swaps[m.key];else S.swaps[m.key]=v};set(A,B.name);set(B,A.name);save();render();haptic();return}
+  if(d.meal!==undefined){openMeal(d.meal);return}
+  if(d.meals){S.meals=+d.meals;save();render();haptic();return}
+  if(d.fav){openFav(d.fav);return}
+  if(d.fsel){const ty=b.closest(".sheet").dataset.ty,L=S.fav[ty]=S.fav[ty]||[],k=L.indexOf(d.fsel);if(k<0)L.push(d.fsel);else L.splice(k,1);save();render();reopenFav();haptic();return}
+  if(d.fclear){S.fav[b.closest(".sheet").dataset.ty]=[];save();render();reopenFav();return}
+  if(d.favt){const L=S.fav[d.favt]=S.fav[d.favt]||[],k=L.indexOf(d.favd);if(k<0)L.push(d.favd);else L.splice(k,1);save();render();if(d.redish)openDish(d.favd);else openMeal(d.reopen);haptic();return}
+  if(d.fix){closeSheet();fixNext();return}
+  if(d.close){closeSheet();if(S.tab!=="me")render();else render();return}
+  if(d.prefs){openPrefs(false);return}
+  if(d.swap){S.swaps[d.swap]=d.to;save();closeSheet();render();haptic();return}
+  if(d.unswap){delete S.swaps[d.unswap];save();closeSheet();render();return}
+  if(d.dis){S.prefs.dis[d.dis]=true;save();render();if(d.redish)openDish(d.dis);else openMeal(d.reopen);haptic();return}
+  if(d.undis){delete S.prefs.dis[d.undis];save();render();if(d.redish)openDish(d.undis);else if(d.reopen!=null)openMeal(d.reopen);else b.remove();return}
+  if(d.flt){S.prefs[d.flt]=!S.prefs[d.flt];b.setAttribute("aria-pressed",S.prefs[d.flt]);save();render();haptic();return}
+  if(d.ex){const n=d.ex;if(S.prefs.excl[n]){delete S.prefs.excl[n];delete S.prefs.sub[n]}else S.prefs.excl[n]=true;
+    save();render();reopenPrefs();haptic();return}
+  if(d.sub!==undefined){if(d.to)S.prefs.sub[d.sub]=d.to;else delete S.prefs.sub[d.sub];save();render();reopenPrefs();haptic();return}
+  if(d.chk){S.checked[d.chk]=!S.checked[d.chk];if(!S.checked[d.chk])delete S.checked[d.chk];save();render();haptic();return}
+  if(d.reset==="ask"){$("#reset").innerHTML=`<div class="split"><button class="btn ghost" data-reset="no">Скасувати</button><button class="btn danger" data-reset="yes">Так, зняти</button></div>`;return}
+  if(d.reset==="yes"){S.checked={};save();render();return}
+  if(d.reset==="no"){render();return}
+  if(d.seg){b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
+});
+document.addEventListener("input",e=>{if(e.target.id==="catq"){S.catF.q=e.target.value;const l=$("#catlist");if(l)l.innerHTML=catRows(catList())}});
+document.addEventListener("change",e=>{if(e.target.id==="tpl"){S.tpl=e.target.value;save();render()}});
+document.addEventListener("submit",e=>{
+  if(e.target.id==="wf"){e.preventDefault();if(document.activeElement)document.activeElement.blur();
+    const w=parseFloat(String($("#wv").value).replace(",","."));const dd=$("#wd").value||iso(new Date());
+    if(!(w>=35&&w<=250)){$("#wv").focus();return}
+    S.weights=S.weights.filter(x=>x.d!==dd);S.weights.push({d:dd,w:Math.round(w*10)/10});save();render();haptic();return}
+  if(e.target.id!=="pf")return;e.preventDefault();
+  if(document.activeElement)document.activeElement.blur();
+  const segv=id=>document.querySelector(`#${id} [aria-pressed="true"]`).dataset.v;
+  const num=(id,lo,hi,def)=>{const v=parseFloat(String($("#"+id).value).replace(",","."));return isFinite(v)?Math.min(Math.max(v,lo),hi):def};
+  const first=!S.profile;
+  S.profile={sex:segv("sex"),w:num("w",40,200,65),h:num("h",140,220,178),age:Math.round(num("age",18,80,22)),
+    life:LIFE.findIndex(x=>x[0]===segv("life")),strN:num("strN",0,14,0),strMin:num("strMin",0,240,0),
+    cardio:+$("#cardio").value,cN:num("cN",0,14,0),cMin:num("cMin",0,300,0),
+    cur:num("cur",0,7000,0),trend:segv("trend"),trendKg:num("trendKg",0,2,0),
+    goal:segv("goal"),budget:segv("budget"),want:num("want",0,7000,0)};
+  if(S.profile.cur>0&&S.profile.cur<800)S.profile.cur=0;
+  if(S.profile.want>0&&S.profile.want<800)S.profile.want=0;
+  S.seenIntro=true;save();haptic();
+  if(first||S.firstPrefs){S.firstPrefs=false;S.tab="menu";render();window.scrollTo(0,0);openPrefs(true);return}
+  S.tab="menu";render();window.scrollTo(0,0);
+});
+document.addEventListener("focusin",e=>{if(e.target.matches("input,select"))document.body.classList.add("typing")});
+document.addEventListener("focusout",e=>{if(e.target.matches("input,select"))setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,select"))document.body.classList.remove("typing")},50)});
+function haptic(){if(TG())try{TG().HapticFeedback.impactOccurred("light")}catch(e){}}
+
+/* ---- boot ---- */
+async function boot(){
+  try{const raw=await store.get("state");if(raw){const v=JSON.parse(raw);
+    Object.assign(S,{profile:migrate(v.profile),swaps:migSwaps(v.swaps||{}),checked:v.checked||{},tpl:v.tpl||"",meals:[3,4,5].includes(v.meals)?v.meals:4,fav:Object.assign({Сніданок:[],Основна:[],Перекус:[]},v.fav||{}),seenIntro:!!v.seenIntro||!!v.profile,
+      prefs:Object.assign({excl:{},sub:{},dis:{},noGl:false,noLac:false,noBob:false},v.prefs||{}),
+      home:v.home||{},shuffle:v.shuffle||null,chkWk:v.chkWk||"",prepMode:v.prepMode===1?1:2})}}catch(e){}
+  try{const l=JSON.parse(await store.get("log")||"null");if(l){S.weights=Array.isArray(l.w)?l.w:[];S.eaten=l.e||{}}}catch(e){}
+  try{const c=JSON.parse(await store.get("custom")||"null");if(c)S.custom=c}catch(e){}
+  if(S.chkWk!==weekKey()){if(S.chkWk)S.checked={};S.chkWk=weekKey()}
+  render();
+  await loadAccess();render();
+}
+function setTheme(t){document.documentElement.dataset.theme=t.colorScheme==="dark"?"dark":"light";
+  try{const bg=getComputedStyle(document.body).backgroundColor;t.setHeaderColor&&t.setHeaderColor(bg);t.setBackgroundColor&&t.setBackgroundColor(bg)}catch(e){}}
+function initTG(){const t=TG();if(!t||!t.initData)return;
+  try{t.ready();t.expand();setTheme(t);
+    if(t.isVersionAtLeast&&t.isVersionAtLeast("7.7")&&t.disableVerticalSwipes)t.disableVerticalSwipes();
+    t.onEvent("themeChanged",()=>setTheme(t));
+    t.BackButton.onClick(closeSheet);}catch(e){}}
+render();
+if(TG()){initTG();boot()}
+else if(/tgWebApp/.test(location.hash)){
+  const sc=document.createElement("script");sc.src="https://telegram.org/js/telegram-web-app.js";
+  sc.onload=()=>{initTG();boot()};sc.onerror=boot;document.head.appendChild(sc);
+}else boot();
+</script>
+
+</body>
+</html>
