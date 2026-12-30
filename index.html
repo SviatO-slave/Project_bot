@@ -44,6 +44,8 @@
 </main>
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
+  // лічильник: лише назва події, без даних користувача Telegram
+  const hit = (path, title) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title, event: true }); } catch (e) {} };
   const file = 'baza-na-kukhni.pdf';
   const url = new URL(file, location.href).href;
   if (tg) {
@@ -51,6 +53,7 @@
     try { tg.setHeaderColor('#10231C'); tg.setBackgroundColor('#10231C'); } catch (e) {}
   }
   document.getElementById('dl').addEventListener('click', () => {
+    hit('zavantazhyty-pdf', 'Натиснули «Завантажити PDF»');
     // Telegram 8.0+: рідне завантаження файлу
     if (tg && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.downloadFile) {
       try {
@@ -67,8 +70,11 @@
     document.body.appendChild(a); a.click(); a.remove();
   });
   document.getElementById('open').addEventListener('click', (e) => {
+    hit('vidkryty-pdf', 'Натиснули «Відкрий PDF тут»');
     if (tg && tg.openLink) { e.preventDefault(); tg.openLink(url); }
   });
 </script>
+<script>window.goatcounter = { path: 'gaid', title: 'Сторінка гайду', referrer: '', allow_frame: true };</script>
+<script data-goatcounter="https://bazastats.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
